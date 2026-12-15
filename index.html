@@ -1,11 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обломат — доставляем плохое</title>
+  <meta name="description" content="Интерактивный веб-плакат «Обломат»: чертик Облом доставляет плохую новость.">
+
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/flight.css">
+  <link rel="stylesheet" href="css/flight-motion.css">
 </head>
 <body>
-  
+  <main class="poster">
+
+    <!-- Полёт: Облом летит прямо на зрителя -->
+    <section class="flight" aria-label="Полёт">
+      <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас">
+        <div class="oblom__trail"></div>
+        <div class="oblom__sparks"></div>
+        <div class="oblom__body"></div>
+      </div>
+    </section>
+
+  </main>
 </body>
 </html>
