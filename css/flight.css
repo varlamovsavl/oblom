@@ -1,15 +1,36 @@
-/* Полёт: Облом летит на зрителя */
+/* Полёт: Облом летит на зрителя.
+   Экран — стопка слоёв в одной ячейке: линии скорости → Облом */
 
 .flight {
+  /* Клетка линий скорости. Своя единица: круг линий всегда закрывает экран,
+     а на планшете линии той же величины, что на десктопе */
+  --lines-cell: round(12 * max(100cqi / 1280, 100svh / 1024), 1px);
+
   display: grid;
+  grid-template: 100% / 100%; /* линии больше экрана — ячейка не должна раздуваться */
   height: 100svh;
   overflow: clip;
   background: var(--c-yellow);
 }
 
-.flight__oblom {
+/* Линии скорости — декор: круг 160 × 120 клеток, центр круга в центре экрана,
+   лишнее обрезает экран. В спрайте 24 кадра в ряд */
+.flight::before {
+  content: "";
+  grid-area: 1 / 1;
   place-self: center;
-  margin-bottom: calc(46 * var(--px));
+  width: calc(160 * var(--lines-cell));
+  height: calc(120 * var(--lines-cell));
+  background: url("../img/oblom-lines.png") 0 0 / 2400% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Тело Облома — в центре экрана, как в макете.
+   margin-bottom поднимает его на половину своей величины */
+.flight__oblom {
+  grid-area: 1 / 1;
+  place-self: center;
+  margin-bottom: calc(62 * var(--unit));
 }
 
 /* Облом: стопка спрайтов, снизу вверх — след, искры, сам Облом.
@@ -17,13 +38,28 @@
    След и искры меряем той же единицей, чтобы они держались вместе с Обломом */
 
 .oblom {
-  --cell: round(7 * var(--px), 1px); /* размер Облома: пиксель спрайта */
-  --unit: calc(var(--cell) / 8);          /* единица рисунка: пиксель Облома — 8 единиц */
+  --cell-size: 7; /* размер Облома: пиксель спрайта в px макета */
+  --cell: round(var(--cell-size) * var(--px), 1px);
+  --unit: calc(var(--cell) / 8); /* единица рисунка: пиксель Облома — 8 единиц */
 
   display: grid;
   grid-template: 100% / 100%;
   width: calc(36 * var(--cell));
   height: calc(63 * var(--cell));
+}
+
+/* Планшет */
+@media (width < 1024px) {
+  .oblom {
+    --cell-size: 6;
+  }
+}
+
+/* Телефон */
+@media (width < 768px) {
+  .oblom {
+    --cell-size: 3;
+  }
 }
 
 /* В каждом спрайте 24 кадра в ряд */
