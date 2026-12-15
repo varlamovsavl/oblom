@@ -1,0 +1,11 @@
+/* Общие стили плаката */
+
+body {
+  background: var(--c-yellow);
+}
+
+/* Плакат — контейнер, от его ширины считается --px */
+.poster {
+  container-type: inline-size;
+  overflow-x: clip;
+}

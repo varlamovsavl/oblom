@@ -1,0 +1,16 @@
+/* Движение экрана полёта
+
+   Облом, след и искры — циклы по 24 кадра, 12 в секунду, играют всегда.
+   Анимация у них общая: след раздувается сразу после толчков Облома */
+
+@media (prefers-reduced-motion: no-preference) {
+  .oblom__trail,
+  .oblom__sparks,
+  .oblom__body {
+    animation: oblom-frames 2000ms steps(24, jump-none) infinite;
+  }
+}
+
+@keyframes oblom-frames {
+  to { background-position: 100% 0; }
+}
