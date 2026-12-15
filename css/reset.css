@@ -14,3 +14,19 @@ svg {
   max-width: none;
   height: auto;
 }
+
+/* Уменьшенное движение (настройка системы «Уменьшить движение»).
+   Все анимации плаката и так включаются только при prefers-reduced-motion: no-preference,
+   а без них каждая сцена стоит на понятном стоп-кадре. Этот сброс — страховка:
+   если какая-то анимация всё же сработает, она проиграется мгновенно, один раз, а
+   переходы и плавная прокрутка отключатся. !important — только здесь, чтобы перебить стили блоков */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
