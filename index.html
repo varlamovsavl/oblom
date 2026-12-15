@@ -14,16 +14,21 @@
 </head>
 <body>
   <main class="poster">
+    <!-- Название плаката. Пока сцены интро нет, заголовок скрыт визуально;
+         потом его место — надпись «обломат» во вспышке -->
+    <h1 class="visually-hidden">Обломат — доставляем плохое</h1>
 
-    <!-- Полёт: Облом летит прямо на зрителя -->
-    <section class="flight" aria-label="Полёт">
-      <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас">
+    <!-- Полёт: Облом летит прямо на зрителя. Линии скорости — декор, рисуются в CSS (.flight::before) -->
+    <section class="flight" aria-labelledby="flight-title">
+      <h2 class="visually-hidden" id="flight-title">Облом летит доставлять плохую новость</h2>
+
+      <!-- Облом со следом — одна картинка из трёх слоёв-спрайтов -->
+      <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас, за ним тянется красный след">
         <div class="oblom__trail"></div>
         <div class="oblom__sparks"></div>
         <div class="oblom__body"></div>
       </div>
     </section>
-
   </main>
 </body>
 </html>

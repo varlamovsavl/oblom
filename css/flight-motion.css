@@ -1,18 +1,20 @@
 /* Движение экрана полёта
 
-   Линии скорости, Облом, след и искры — циклы по 24 кадра, 12 в секунду, играют всегда.
-   Анимация у всех общая и стартует одновременно: след раздувается сразу после толчков Облома.
-   Без движения стоит первый кадр */
+   Линии скорости, Облом, след и искры — покадровые циклы спрайтов (--sprite-frames кадров
+   за --sprite-cycle), играют всегда. Анимация у всех общая и стартует одновременно:
+   след раздувается сразу после толчков Облома.
+   Двигается только background-position раз в кадр (12 раз в секунду), без layout.
+   Без движения (prefers-reduced-motion) стоит первый кадр */
 
 @media (prefers-reduced-motion: no-preference) {
   .flight::before,
   .oblom__trail,
   .oblom__sparks,
   .oblom__body {
-    animation: oblom-frames 2000ms steps(24, jump-none) infinite;
+    animation: sprite-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
   }
 }
 
-@keyframes oblom-frames {
+@keyframes sprite-frames {
   to { background-position: 100% 0; }
 }

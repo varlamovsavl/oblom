@@ -1,10 +1,22 @@
 /* Полёт: Облом летит на зрителя.
-   Экран — стопка слоёв в одной ячейке: линии скорости → Облом */
+   Экран — стопка слоёв в одной ячейке: линии скорости → Облом.
+
+   Числа — px макета Figma (сцена 4: десктоп 1:158, планшет 1:1441, телефон 1:2453)
+   или клетки спрайтов Pixel Studio; у каждого числа есть имя ниже. */
 
 .flight {
-  /* Клетка линий скорости. Своя единица: круг линий всегда закрывает экран,
-     а на планшете линии той же величины, что на десктопе */
-  --lines-cell: round(12 * max(100cqi / 1280, 100svh / 1024), 1px);
+  /* Линии скорости: круг 160 × 120 клеток, клетка 12 px макета.
+     Своя единица, не --px: круг закрывает экран 1280 в ширину или 1024 в высоту,
+     поэтому всегда перекрывает экран, а на планшете линии той же величины, что на десктопе */
+  --lines-cols: 160;
+  --lines-rows: 120;
+  --lines-cell-size: 12;
+  --lines-cover-width: 1280;
+  --lines-cover-height: 1024;
+  --lines-cell: round(
+    var(--lines-cell-size) * max(100cqi / var(--lines-cover-width), 100svh / var(--lines-cover-height)),
+    1px
+  );
 
   display: grid;
   grid-template: 100% / 100%; /* линии больше экрана — ячейка не должна раздуваться */
@@ -13,24 +25,23 @@
   background: var(--c-yellow);
 }
 
-/* Линии скорости — декор: круг 160 × 120 клеток, центр круга в центре экрана,
-   лишнее обрезает экран. В спрайте 24 кадра в ряд */
+/* Линии скорости — декор: центр круга в центре экрана, лишнее обрезает экран */
 .flight::before {
   content: "";
   grid-area: 1 / 1;
   place-self: center;
-  width: calc(160 * var(--lines-cell));
-  height: calc(120 * var(--lines-cell));
-  background: url("../img/oblom-lines.png") 0 0 / 2400% 100% no-repeat;
+  width: calc(var(--lines-cols) * var(--lines-cell));
+  height: calc(var(--lines-rows) * var(--lines-cell));
+  background: url("../img/oblom-lines.png") 0 0 / calc(var(--sprite-frames) * 100%) 100% no-repeat;
   image-rendering: pixelated;
 }
 
-/* Тело Облома — в центре экрана, как в макете.
-   margin-bottom поднимает его на половину своей величины */
+/* Тело Облома — в центре экрана, как во всех трёх макетах.
+   В спрайте тело ниже середины, поэтому поднимаем спрайт: margin-bottom сдвигает его на половину своей величины */
 .flight__oblom {
   grid-area: 1 / 1;
   place-self: center;
-  margin-bottom: calc(62 * var(--unit));
+  margin-bottom: calc(2 * var(--oblom-lift) * var(--unit));
 }
 
 /* Облом: стопка спрайтов, снизу вверх — след, искры, сам Облом.
@@ -38,47 +49,63 @@
    След и искры меряем той же единицей, чтобы они держались вместе с Обломом */
 
 .oblom {
-  --cell-size: 7; /* размер Облома: пиксель спрайта в px макета */
+  /* Спрайт Облома: 36 × 63 клетки */
+  --oblom-cols: 36;
+  --oblom-rows: 63;
+
+  /* Размер Облома: клетка спрайта в px макета (в макете 8, уменьшено по просьбе — 7) */
+  --cell-size: 7;
   --cell: round(var(--cell-size) * var(--px), 1px);
-  --unit: calc(var(--cell) / 8); /* единица рисунка: пиксель Облома — 8 единиц */
+
+  /* Единица рисунка: клетка Облома — 8 единиц. В них нарисованы след и искры */
+  --unit: calc(var(--cell) / 8);
+
+  /* Подъём тела к центру экрана, единиц */
+  --oblom-lift: 31;
+
+  /* След и искры: общий артборд 572 × 468 единиц, угол — (−136, 26) от угла Облома */
+  --trail-width: 572;
+  --trail-height: 468;
+  --trail-left: -136;
+  --trail-top: 26;
 
   display: grid;
   grid-template: 100% / 100%;
-  width: calc(36 * var(--cell));
-  height: calc(63 * var(--cell));
+  width: calc(var(--oblom-cols) * var(--cell));
+  height: calc(var(--oblom-rows) * var(--cell));
 }
 
-/* Планшет */
+/* Планшет: в макете Облом 0,85 от десктопа */
 @media (width < 1024px) {
   .oblom {
     --cell-size: 6;
   }
 }
 
-/* Телефон */
+/* Телефон: в макете Облом 0,39 от десктопа */
 @media (width < 768px) {
   .oblom {
     --cell-size: 3;
   }
 }
 
-/* В каждом спрайте 24 кадра в ряд */
+/* Все слои Облома — спрайты Pixel Studio, кадры в ряд */
 .oblom__trail,
 .oblom__sparks,
 .oblom__body {
   grid-area: 1 / 1;
-  background-size: 2400% 100%;
+  background-size: calc(var(--sprite-frames) * 100%) 100%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
-/* У следа и искр общий артборд 572 × 468, он шире Облома */
+/* След и искры шире Облома */
 .oblom__trail,
 .oblom__sparks {
-  width: calc(572 * var(--unit));
-  height: calc(468 * var(--unit));
-  margin-top: calc(26 * var(--unit));
-  margin-left: calc(-136 * var(--unit));
+  width: calc(var(--trail-width) * var(--unit));
+  height: calc(var(--trail-height) * var(--unit));
+  margin-top: calc(var(--trail-top) * var(--unit));
+  margin-left: calc(var(--trail-left) * var(--unit));
 }
 
 .oblom__trail {
