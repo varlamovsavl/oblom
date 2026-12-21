@@ -1,0 +1,635 @@
+/* Движение раундов «крикнуть» (ТЗ по прототипу Oblom-v9, 10 кадров в секунду, кадр = 100 мс)
+
+   Состояние «идёт раунд N» — нажата радиокнопка N (одна группа name="shout"): .shout:has(:checked).
+   Раунд — 24 кадра (2400 мс) от клика:
+     кадр 0      клик: все циклы полёта (линии, след, искры, тело) начинаются с кадра 1;
+                 на месте кнопки разворачивается плашка бабла (30 % ширины)
+     кадр 1      кнопка и бабл — 94 %, плашка во всю ширину
+     кадр 2      кнопки нет; кадры 2–5 печатается текст до первого «!» (по четверти), курсор за буквами
+     кадры 6–7   «!» и остальные «!»
+     кадры 8–9   замах бабла от центра экрана
+     кадры 10–19 полёт бабла (кадр 20 — бабла нет); Облом: 10–11 торможение, 12 замах,
+                 13–15 рывок, 15–18 висит, 19–22 возврат
+     кадры 10–23 спрайты уворота вместо циклов (при --dodge-sprites: on)
+     кадры 22–23 появляется следующая кнопка (76 % → 100 %), нажать её можно с 2400 мс
+   Числа кадров — в именах ниже; ключи @keyframes — по 5 % на кадр (окна по 20 кадров), целые.
+
+   Раунд 5 (петля) длиннее: уворот — кадры 10–27, бабл — до кадра 22.
+
+   Уменьшенное движение: бабл сразу с полным текстом стоит у кнопки 1 с, затем следующая кнопка;
+   Облом и спрайты не двигаются. Сброс в reset.css укорачивает длительность анимаций, поэтому
+   в этом режиме время задаём задержкой (animation-delay он не трогает). */
+
+.flight {
+  /* Спрайты уворота (oblom-*-dodge-*.png из Pixel Studio): on — играют на кадрах 10–23, off — там идут циклы */
+  --dodge-sprites: on;
+  --dodge-frames: 14;
+
+  /* Что играет в текущем раунде (имена @keyframes); до первого клика — ничего */
+  --dodge-shift: none;
+  --dodge-pose: none;
+  --dodge-lines: none;
+  --dodge-trail: none;
+  --dodge-sparks: none;
+  --dodge-body: none;
+  --layer-hide: none;
+}
+
+/* Уворот каждого раунда свой:
+   1 — бабл снизу, Облом уходит влево-вверх; 2 — бабл сверху, влево-вниз; 3 — змейка над баблом;
+   4 — бабл сверху, вправо-вниз; 5 — мёртвая петля вокруг бабла, 18 кадров.
+   У змейки и петли наклон и переворот нарисованы в спрайте, поэтому --dodge-pose: none */
+.flight:has(.shout--1 .shout__trigger:checked) {
+  --dodge-shift: dodge-shift-low-left;
+  --dodge-pose: dodge-pose-low-left;
+  --dodge-lines: dodge-lines-low-left;
+  --dodge-trail: dodge-trail-low-left;
+  --dodge-sparks: dodge-sparks-low-left;
+  --dodge-body: dodge-body-low-left;
+}
+
+.flight:has(.shout--2 .shout__trigger:checked) {
+  --dodge-shift: dodge-shift-high-left;
+  --dodge-pose: dodge-pose-high-left;
+  --dodge-lines: dodge-lines-high-left;
+  --dodge-trail: dodge-trail-high-left;
+  --dodge-sparks: dodge-sparks-high-left;
+  --dodge-body: dodge-body-high-left;
+}
+
+.flight:has(.shout--3 .shout__trigger:checked) {
+  --dodge-shift: dodge-shift-snake;
+  --dodge-pose: none;
+  --dodge-lines: dodge-lines-snake;
+  --dodge-trail: dodge-trail-snake;
+  --dodge-sparks: dodge-sparks-snake;
+  --dodge-body: dodge-body-snake;
+}
+
+.flight:has(.shout--4 .shout__trigger:checked) {
+  --dodge-shift: dodge-shift-high-right;
+  --dodge-pose: dodge-pose-high-right;
+  --dodge-lines: dodge-lines-high-right;
+  --dodge-trail: dodge-trail-high-right;
+  --dodge-sparks: dodge-sparks-high-right;
+  --dodge-body: dodge-body-high-right;
+}
+
+.flight:has(.shout--5 .shout__trigger:checked) {
+  --dodge-shift: dodge-shift-loop;
+  --dodge-pose: none;
+  --dodge-lines: dodge-lines-loop;
+  --dodge-trail: dodge-trail-loop;
+  --dodge-sparks: dodge-sparks-loop;
+  --dodge-body: dodge-body-loop;
+  --dodge-frames: 18;
+}
+
+/* Тело трюков: бокс шире обычного (61 × 70 клеток против 33 × 58), чтобы влез переворот */
+.flight:has(:is(.shout--3, .shout--5) .shout__trigger:checked) .oblom__body {
+  --dodge-width: calc(100% * 61 / 33);
+  --dodge-height: calc(100% * 70 / 58);
+  --dodge-left: calc(-100% * 14 / 33);
+  --dodge-top: calc(-100% * 6 / 58);
+}
+
+/* Перезапуск циклов на клике: нечётный и чётный раунды берут копии цикла с разными именами —
+   смена имени начинает анимацию с кадра 1. Так же чередуется скрытие циклов под спрайты уворота */
+.flight:has(:is(.shout--1, .shout--3, .shout--5) .shout__trigger:checked) {
+  --sprite-loop: sprite-frames-odd;
+  --layer-hide: layer-hide-odd;
+}
+
+.flight:has(:is(.shout--2, .shout--4) .shout__trigger:checked) {
+  --sprite-loop: sprite-frames-even;
+  --layer-hide: layer-hide-even;
+}
+
+/* Путь бабла каждого раунда */
+.shout--1 { --bubble-path: bubble-path-1; }
+.shout--2 { --bubble-path: bubble-path-2; }
+.shout--3 { --bubble-path: bubble-path-3; }
+.shout--4 { --bubble-path: bubble-path-4; }
+.shout--5 { --bubble-path: bubble-path-5; --bubble-time: 2500ms; }
+
+/* Кадр печати каждого куска текста: 4 четверти до первого «!» — кадры 2–5, «!» — 6, остальные «!» — 7 */
+.bubble__part--1 { --part-frame: 2; }
+.bubble__part--2 { --part-frame: 3; }
+.bubble__part--3 { --part-frame: 4; }
+.bubble__part--4 { --part-frame: 5; }
+.bubble__part--5 { --part-frame: 6; }
+.bubble__part--6 { --part-frame: 7; }
+
+/* Какая кнопка доступна (в обоих режимах движения):
+   до первого клика — первая; нажатая радиокнопка остаётся в фокусе; прошлые раунды скрыты.
+   Скрытая радиокнопка не берёт фокус и не выбирается стрелками — раунды не перескочить */
+.shout__trigger {
+  visibility: hidden;
+}
+
+.shout--1 :is(.shout__button, .shout__trigger),
+.shout__trigger:checked {
+  visibility: visible;
+}
+
+.shout:has(~ .shout .shout__trigger:checked) :is(.shout__button, .shout__trigger) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Нажатая кнопка: кадр 1 — 94 %, с кадра 2 её нет */
+  .shout:has(.shout__trigger:checked) .shout__button {
+    animation: shout-press 200ms step-end forwards;
+  }
+
+  /* Следующая кнопка: кадр 22 — 76 %, кадр 23 — 100 %, нажать можно с 2400 мс */
+  .shout:has(.shout__trigger:checked) + .shout .shout__button {
+    animation: shout-appear 200ms step-end 2200ms forwards;
+  }
+
+  .shout:has(.shout__trigger:checked) + .shout .shout__trigger {
+    animation: shout-show 1ms 2400ms forwards;
+  }
+
+  /* Бабл: путь раунда, кадры 0–19 */
+  .shout:has(.shout__trigger:checked) .bubble {
+    animation: var(--bubble-path) var(--bubble-time, 2000ms) step-end forwards;
+  }
+
+  /* Кадр 0: плашка разворачивается от левого края — 30 % ширины */
+  .shout:has(.shout__trigger:checked) .bubble::before {
+    animation: bubble-open 100ms step-end;
+  }
+
+  /* Печать: кусок появляется в свой кадр */
+  .bubble__part {
+    opacity: 0;
+  }
+
+  .shout:has(.shout__trigger:checked) .bubble__part {
+    animation: part-show 1ms step-start calc(var(--part-frame) * 100ms) forwards;
+  }
+
+  /* Облом: сдвиг уворота — на обёртке (тело, след и искры вместе), поворот и сжатие — на теле.
+     Окно анимации — кадры 10–29, нужные кадры 10–23, дальше покой */
+  .oblom__dodge {
+    animation: var(--dodge-shift) 2000ms step-end 1000ms;
+  }
+
+  .oblom__body {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      var(--dodge-pose) 2000ms step-end 1000ms;
+  }
+
+  /* Спрайты уворота: кадры 10–23 вместо циклов, 14 кадров один проход.
+     Линии скорости CSS не двигает — торможение, разгон и окно вокруг Облома нарисованы в спрайте */
+  @container style(--dodge-sprites: on) {
+    .flight__screen::before {
+      animation:
+        var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+        var(--dodge-lines) calc(var(--dodge-frames) * 100ms) steps(var(--dodge-frames), jump-none) 1000ms;
+    }
+
+    /* След, искры и тело уворота больше боксов циклов — рисуются слоем ::after, а циклы на это время прячутся */
+    .oblom__trail,
+    .oblom__sparks {
+      animation:
+        var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+        flight-phase var(--flight-cycle) var(--trail-lag) steps(var(--flight-frames), jump-end) infinite,
+        var(--layer-hide) calc(var(--dodge-frames) * 100ms) step-end 1000ms;
+    }
+
+    .oblom__body {
+      animation:
+        var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+        var(--dodge-pose) 2000ms step-end 1000ms,
+        var(--layer-hide) calc(var(--dodge-frames) * 100ms) step-end 1000ms;
+    }
+
+    .oblom__trail::after {
+      animation: var(--dodge-trail) calc(var(--dodge-frames) * 100ms) steps(var(--dodge-frames), jump-none) 1000ms;
+    }
+
+    .oblom__sparks::after {
+      animation: var(--dodge-sparks) calc(var(--dodge-frames) * 100ms) steps(var(--dodge-frames), jump-none) 1000ms;
+    }
+
+    .oblom__body::after {
+      animation: var(--dodge-body) calc(var(--dodge-frames) * 100ms) steps(var(--dodge-frames), jump-none) 1000ms;
+    }
+  }
+}
+
+/* Уменьшенное движение: кнопка сразу пропадает, бабл с полным текстом стоит у неё 1 с, следом — следующая кнопка */
+@media (prefers-reduced-motion: reduce) {
+  .shout:has(.shout__trigger:checked) .shout__button {
+    visibility: hidden;
+  }
+
+  .shout:has(.shout__trigger:checked) .bubble {
+    visibility: visible;
+    animation: shout-hide 1ms 1000ms forwards;
+  }
+
+  .shout:has(.shout__trigger:checked) + .shout :is(.shout__button, .shout__trigger) {
+    animation: shout-show 1ms 1000ms forwards;
+  }
+}
+
+/* Кнопка */
+@keyframes shout-press {
+  0% { visibility: visible; scale: 100%; } /* кадр 0 */
+  50% { visibility: visible; scale: 94%; } /* кадр 1 */
+  100% { visibility: hidden; scale: 100%; } /* кадр 2 */
+}
+
+@keyframes shout-appear {
+  0% { visibility: visible; scale: 76%; pointer-events: none; } /* кадр 22 */
+  50% { visibility: visible; scale: 100%; pointer-events: none; } /* кадр 23 */
+  100% { visibility: visible; scale: 100%; pointer-events: auto; } /* 2400 мс — можно нажать */
+}
+
+@keyframes shout-show {
+  to { visibility: visible; opacity: 1; }
+}
+
+/* Кусок текста: только прозрачность — видимость наследуется от бабла, иначе текст остаётся после него */
+@keyframes part-show {
+  to { opacity: 1; }
+}
+
+@keyframes shout-hide {
+  to { visibility: hidden; }
+}
+
+/* Бабл */
+@keyframes bubble-open {
+  from { scale: 30% 100%; } /* кадр 0 */
+  to { scale: 100%; }
+}
+
+/* Скрыть цикл, пока играет спрайт уворота (две копии — для перезапуска в соседних раундах) */
+@keyframes layer-hide-odd {
+  from, to { background-image: none; }
+}
+
+@keyframes layer-hide-even {
+  from, to { background-image: none; }
+}
+
+/* Пути баблов: до кадра 9 — у кнопки (--shout-left, --shout-top), дальше px макета от центра экрана */
+
+/* Раунд 1: слева снизу, проходит под Обломом (low-left) */
+@keyframes bubble-path-1 {
+  0% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; visibility: visible; } /* кадр 0 */
+  5% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 94%; } /* кадр 1 */
+  10% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; } /* кадры 2–7: стоит, печатается текст */
+  40% { translate: calc(var(--shout-left) + -3 * var(--px)) calc(var(--shout-top) + 2 * var(--px)); rotate: 1deg; scale: 101%; } /* кадр 8 */
+  45% { translate: calc(var(--shout-left) + -12 * var(--px)) calc(var(--shout-top) + 11 * var(--px)); rotate: 3deg; scale: 103%; } /* кадр 9 */
+  50% { translate: clamp(-1 * var(--shout-edge), calc(-362 * var(--px)), var(--shout-edge)) calc(236 * var(--px)); rotate: 1deg; scale: 101%; } /* кадр 10 */
+  55% { translate: clamp(-1 * var(--shout-edge), calc(-245 * var(--px)), var(--shout-edge)) calc(232 * var(--px)); rotate: -4deg; scale: 92%; } /* кадр 11 */
+  60% { translate: calc(-106 * var(--px)) calc(219 * var(--px)); rotate: -9deg; scale: 84%; } /* кадр 12 */
+  65% { translate: calc(8 * var(--px)) calc(186 * var(--px)); rotate: -17deg; scale: 78%; } /* кадр 13 */
+  70% { translate: calc(110 * var(--px)) calc(146 * var(--px)); rotate: -23deg; scale: 71%; } /* кадр 14 */
+  75% { translate: calc(168 * var(--px)) calc(80 * var(--px)); rotate: -20deg; scale: 62%; } /* кадр 15 */
+  80% { translate: calc(180 * var(--px)) calc(10 * var(--px)); rotate: -11deg; scale: 55%; } /* кадр 16 */
+  85% { translate: calc(139 * var(--px)) calc(-29 * var(--px)); rotate: 3deg; scale: 41%; } /* кадр 17 */
+  90% { translate: calc(76 * var(--px)) calc(-38 * var(--px)); rotate: 12deg; scale: 20%; } /* кадр 18 */
+  95% { translate: calc(16 * var(--px)) calc(-10 * var(--px)); rotate: 3deg; scale: 4%; } /* кадр 19 */
+  100% { translate: calc(16 * var(--px)) calc(-10 * var(--px)); rotate: 3deg; scale: 4%; visibility: hidden; } /* кадр 20 — бабла нет */
+}
+
+/* Раунд 2: справа сверху, перелетает над Обломом (high-left) */
+@keyframes bubble-path-2 {
+  0% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; visibility: visible; } /* кадр 0 */
+  5% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 94%; } /* кадр 1 */
+  10% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; } /* кадры 2–7: стоит, печатается текст */
+  40% { translate: calc(var(--shout-left) + 3 * var(--px)) calc(var(--shout-top) + -2 * var(--px)); rotate: -1deg; scale: 101%; } /* кадр 8 */
+  45% { translate: calc(var(--shout-left) + 12 * var(--px)) calc(var(--shout-top) + -8 * var(--px)); rotate: -3deg; scale: 103%; } /* кадр 9 */
+  50% { translate: clamp(-1 * var(--shout-edge), calc(398 * var(--px)), var(--shout-edge)) calc(-188 * var(--px)); rotate: 0deg; scale: 101%; } /* кадр 10 */
+  55% { translate: clamp(-1 * var(--shout-edge), calc(345 * var(--px)), var(--shout-edge)) calc(-187 * var(--px)); rotate: 4deg; scale: 92%; } /* кадр 11 */
+  60% { translate: calc(290 * var(--px)) calc(-184 * var(--px)); rotate: 4deg; scale: 84%; } /* кадр 12 */
+  65% { translate: calc(240 * var(--px)) calc(-178 * var(--px)); rotate: 2deg; scale: 78%; } /* кадр 13 */
+  70% { translate: calc(192 * var(--px)) calc(-170 * var(--px)); rotate: 0deg; scale: 71%; } /* кадр 14 */
+  75% { translate: calc(136 * var(--px)) calc(-160 * var(--px)); rotate: -3deg; scale: 62%; } /* кадр 15 */
+  80% { translate: calc(70 * var(--px)) calc(-146 * var(--px)); rotate: -6deg; scale: 55%; } /* кадр 16 */
+  85% { translate: calc(14 * var(--px)) calc(-118 * var(--px)); rotate: -9deg; scale: 41%; } /* кадр 17 */
+  90% { translate: calc(-10 * var(--px)) calc(-64 * var(--px)); rotate: -6deg; scale: 20%; } /* кадр 18 */
+  95% { translate: calc(-6 * var(--px)) calc(-13 * var(--px)); rotate: 3deg; scale: 4%; } /* кадр 19 */
+  100% { translate: calc(-6 * var(--px)) calc(-13 * var(--px)); rotate: 3deg; scale: 4%; visibility: hidden; } /* кадр 20 — бабла нет */
+}
+
+/* Раунд 3: справа снизу, проскакивает под змейкой (snake) */
+@keyframes bubble-path-3 {
+  0% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; visibility: visible; } /* кадр 0 */
+  5% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 94%; } /* кадр 1 */
+  10% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; } /* кадры 2–7: стоит, печатается текст */
+  40% { translate: calc(var(--shout-left) + 3 * var(--px)) calc(var(--shout-top) + 2 * var(--px)); rotate: -1deg; scale: 101%; } /* кадр 8 */
+  45% { translate: calc(var(--shout-left) + 12 * var(--px)) calc(var(--shout-top) + 10 * var(--px)); rotate: -3deg; scale: 103%; } /* кадр 9 */
+  50% { translate: clamp(-1 * var(--shout-edge), calc(325 * var(--px)), var(--shout-edge)) calc(262 * var(--px)); rotate: 0deg; scale: 101%; } /* кадр 10 */
+  55% { translate: clamp(-1 * var(--shout-edge), calc(300 * var(--px)), var(--shout-edge)) calc(244 * var(--px)); rotate: 4deg; scale: 92%; } /* кадр 11 */
+  60% { translate: calc(262 * var(--px)) calc(220 * var(--px)); rotate: 8deg; scale: 84%; } /* кадр 12 */
+  65% { translate: calc(205 * var(--px)) calc(182 * var(--px)); rotate: 12deg; scale: 78%; } /* кадр 13 */
+  70% { translate: calc(135 * var(--px)) calc(142 * var(--px)); rotate: 12deg; scale: 71%; } /* кадр 14 */
+  75% { translate: calc(50 * var(--px)) calc(106 * var(--px)); rotate: 9deg; scale: 62%; } /* кадр 15 */
+  80% { translate: calc(-40 * var(--px)) calc(82 * var(--px)); rotate: 5deg; scale: 55%; } /* кадр 16 */
+  85% { translate: calc(-130 * var(--px)) calc(42 * var(--px)); rotate: 2deg; scale: 45%; } /* кадр 17 */
+  90% { translate: calc(-205 * var(--px)) calc(-20 * var(--px)); rotate: -4deg; scale: 32%; } /* кадр 18 */
+  95% { translate: calc(-240 * var(--px)) calc(-76 * var(--px)); rotate: -10deg; scale: 18%; } /* кадр 19 */
+  100% { translate: calc(-240 * var(--px)) calc(-76 * var(--px)); rotate: -10deg; scale: 18%; visibility: hidden; } /* кадр 20 — бабла нет */
+}
+
+/* Раунд 4: слева сверху, перелетает над Обломом (high-right) */
+@keyframes bubble-path-4 {
+  0% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; visibility: visible; } /* кадр 0 */
+  5% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 94%; } /* кадр 1 */
+  10% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; } /* кадры 2–7: стоит, печатается текст */
+  40% { translate: calc(var(--shout-left) + -3 * var(--px)) calc(var(--shout-top) + -2 * var(--px)); rotate: 1deg; scale: 101%; } /* кадр 8 */
+  45% { translate: calc(var(--shout-left) + -12 * var(--px)) calc(var(--shout-top) + -8 * var(--px)); rotate: 3deg; scale: 103%; } /* кадр 9 */
+  50% { translate: clamp(-1 * var(--shout-edge), calc(-402 * var(--px)), var(--shout-edge)) calc(-174 * var(--px)); rotate: 0deg; scale: 101%; } /* кадр 10 */
+  55% { translate: clamp(-1 * var(--shout-edge), calc(-348 * var(--px)), var(--shout-edge)) calc(-180 * var(--px)); rotate: -4deg; scale: 92%; } /* кадр 11 */
+  60% { translate: calc(-290 * var(--px)) calc(-184 * var(--px)); rotate: -4deg; scale: 84%; } /* кадр 12 */
+  65% { translate: calc(-240 * var(--px)) calc(-178 * var(--px)); rotate: -2deg; scale: 78%; } /* кадр 13 */
+  70% { translate: calc(-192 * var(--px)) calc(-170 * var(--px)); rotate: 0deg; scale: 71%; } /* кадр 14 */
+  75% { translate: calc(-136 * var(--px)) calc(-160 * var(--px)); rotate: 3deg; scale: 62%; } /* кадр 15 */
+  80% { translate: calc(-70 * var(--px)) calc(-146 * var(--px)); rotate: 6deg; scale: 55%; } /* кадр 16 */
+  85% { translate: calc(-14 * var(--px)) calc(-118 * var(--px)); rotate: 9deg; scale: 41%; } /* кадр 17 */
+  90% { translate: calc(10 * var(--px)) calc(-64 * var(--px)); rotate: 6deg; scale: 20%; } /* кадр 18 */
+  95% { translate: calc(6 * var(--px)) calc(-13 * var(--px)); rotate: -3deg; scale: 4%; } /* кадр 19 */
+  100% { translate: calc(6 * var(--px)) calc(-13 * var(--px)); rotate: -3deg; scale: 4%; visibility: hidden; } /* кадр 20 — бабла нет */
+}
+
+/* Раунд 5: справа, летит прямо сквозь петлю (loop); кадр — 4 % */
+@keyframes bubble-path-5 {
+  0% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; visibility: visible; } /* кадр 0 */
+  4% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 94%; } /* кадр 1 */
+  8% { translate: var(--shout-left) var(--shout-top); rotate: 0deg; scale: 100%; } /* кадры 2–7: стоит, печатается текст */
+  32% { translate: calc(var(--shout-left) + 4 * var(--px)) calc(var(--shout-top) + 0 * var(--px)); rotate: -1deg; scale: 101%; } /* кадр 8 */
+  36% { translate: calc(var(--shout-left) + 14 * var(--px)) calc(var(--shout-top) + 2 * var(--px)); rotate: -2deg; scale: 103%; } /* кадр 9 */
+  40% { translate: clamp(-1 * var(--shout-edge), calc(395 * var(--px)), var(--shout-edge)) calc(44 * var(--px)); rotate: -1deg; scale: 101%; } /* кадр 10 */
+  44% { translate: clamp(-1 * var(--shout-edge), calc(365 * var(--px)), var(--shout-edge)) calc(42 * var(--px)); rotate: 1deg; scale: 95%; } /* кадр 11 */
+  48% { translate: calc(325 * var(--px)) calc(38 * var(--px)); rotate: 2deg; scale: 88%; } /* кадр 12 */
+  52% { translate: calc(275 * var(--px)) calc(34 * var(--px)); rotate: 3deg; scale: 80%; } /* кадр 13 */
+  56% { translate: calc(222 * var(--px)) calc(30 * var(--px)); rotate: 3deg; scale: 72%; } /* кадр 14 */
+  60% { translate: calc(170 * var(--px)) calc(27 * var(--px)); rotate: 2deg; scale: 65%; } /* кадр 15 */
+  64% { translate: calc(120 * var(--px)) calc(25 * var(--px)); rotate: 1deg; scale: 58%; } /* кадр 16 */
+  68% { translate: calc(65 * var(--px)) calc(24 * var(--px)); rotate: 0deg; scale: 52%; } /* кадр 17 */
+  72% { translate: calc(5 * var(--px)) calc(24 * var(--px)); rotate: -1deg; scale: 47%; } /* кадр 18 */
+  76% { translate: calc(-55 * var(--px)) calc(24 * var(--px)); rotate: -2deg; scale: 42%; } /* кадр 19 */
+  80% { translate: calc(-110 * var(--px)) calc(22 * var(--px)); rotate: -3deg; scale: 34%; } /* кадр 20 */
+  84% { translate: calc(-160 * var(--px)) calc(18 * var(--px)); rotate: -4deg; scale: 24%; } /* кадр 21 */
+  88% { translate: calc(-200 * var(--px)) calc(12 * var(--px)); rotate: -5deg; scale: 12%; } /* кадр 22 */
+  92%, 100% { translate: calc(-200 * var(--px)) calc(12 * var(--px)); rotate: -5deg; scale: 12%; visibility: hidden; } /* кадр 23 — бабла нет */
+}
+
+/* Уворот Облома: сдвиг обёртки и поза тела (dx, dy — px макета; углы — градусы; sx, sy — %), спрайты уворота */
+@keyframes dodge-shift-low-left {
+  0% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 10 */
+  5% { translate: calc(4 * var(--px)) calc(2 * var(--px)); } /* кадр 11 */
+  10% { translate: calc(10 * var(--px)) calc(6 * var(--px)); } /* кадр 12 */
+  15% { translate: calc(-30 * var(--px)) calc(-14 * var(--px)); } /* кадр 13 */
+  20% { translate: calc(-130 * var(--px)) calc(-52 * var(--px)); } /* кадр 14 */
+  25% { translate: calc(-185 * var(--px)) calc(-74 * var(--px)); } /* кадр 15 */
+  30% { translate: calc(-210 * var(--px)) calc(-86 * var(--px)); } /* кадр 16 */
+  35% { translate: calc(-222 * var(--px)) calc(-92 * var(--px)); } /* кадр 17 */
+  40% { translate: calc(-226 * var(--px)) calc(-90 * var(--px)); } /* кадр 18 */
+  45% { translate: calc(-215 * var(--px)) calc(-80 * var(--px)); } /* кадр 19 */
+  50% { translate: calc(-160 * var(--px)) calc(-58 * var(--px)); } /* кадр 20 */
+  55% { translate: calc(-80 * var(--px)) calc(-30 * var(--px)); } /* кадр 21 */
+  60% { translate: calc(-20 * var(--px)) calc(-8 * var(--px)); } /* кадр 22 */
+  65% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 23 */
+  70%, 100% { translate: 0 0; } /* кадр 24 — снова полёт */
+}
+
+@keyframes dodge-pose-low-left {
+  0% { transform: none; } /* кадр 10 */
+  5% { transform: rotate(0deg) scale(101%, 97%); } /* кадр 11 */
+  10% { transform: rotate(4deg) scale(107%, 88%); } /* кадр 12 */
+  15% { transform: rotate(-3deg) scale(103%, 92%); } /* кадр 13 */
+  20% { transform: rotate(-14deg) scale(101%, 99%); } /* кадр 14 */
+  25% { transform: rotate(-7deg) scale(102%, 102%); } /* кадр 15 */
+  30% { transform: rotate(-7deg) scale(102%, 102%); } /* кадр 16 */
+  35% { transform: rotate(-7deg) scale(102%, 102%); } /* кадр 17 */
+  40% { transform: rotate(-7deg) scale(101%, 101%); } /* кадр 18 */
+  45% { transform: rotate(-5deg) scale(100%, 100%); } /* кадр 19 */
+  50% { transform: none; } /* кадр 20 */
+  55% { transform: rotate(1deg) scale(100%, 100%); } /* кадр 21 */
+  60% { transform: none; } /* кадр 22 */
+  65% { transform: none; } /* кадр 23 */
+  70%, 100% { transform: none; } /* кадр 24 — снова полёт */
+}
+
+@keyframes dodge-lines-low-left {
+  from { background-image: url("../img/oblom-lines-dodge-low-left.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-dodge-low-left.png"); background-size: 1400% 100%; background-position: 100% 0; }
+}
+
+@keyframes dodge-trail-low-left {
+  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-low-left.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-low-left.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-sparks-low-left {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-low-left.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-low-left.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-body-low-left {
+  from { visibility: visible; background-image: url("../img/oblom-dodge-low-left.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-dodge-low-left.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-shift-high-left {
+  0% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 10 */
+  5% { translate: calc(4 * var(--px)) calc(-3 * var(--px)); } /* кадр 11 */
+  10% { translate: calc(9 * var(--px)) calc(-8 * var(--px)); } /* кадр 12 */
+  15% { translate: calc(-12 * var(--px)) calc(14 * var(--px)); } /* кадр 13 */
+  20% { translate: calc(-55 * var(--px)) calc(80 * var(--px)); } /* кадр 14 */
+  25% { translate: calc(-80 * var(--px)) calc(140 * var(--px)); } /* кадр 15 */
+  30% { translate: calc(-92 * var(--px)) calc(166 * var(--px)); } /* кадр 16 */
+  35% { translate: calc(-98 * var(--px)) calc(176 * var(--px)); } /* кадр 17 */
+  40% { translate: calc(-100 * var(--px)) calc(174 * var(--px)); } /* кадр 18 */
+  45% { translate: calc(-92 * var(--px)) calc(160 * var(--px)); } /* кадр 19 */
+  50% { translate: calc(-66 * var(--px)) calc(112 * var(--px)); } /* кадр 20 */
+  55% { translate: calc(-30 * var(--px)) calc(50 * var(--px)); } /* кадр 21 */
+  60% { translate: calc(-6 * var(--px)) calc(10 * var(--px)); } /* кадр 22 */
+  65% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 23 */
+  70%, 100% { translate: 0 0; } /* кадр 24 — снова полёт */
+}
+
+@keyframes dodge-pose-high-left {
+  0% { transform: none; } /* кадр 10 */
+  5% { transform: rotate(0deg) scale(101%, 97%); } /* кадр 11 */
+  10% { transform: rotate(5deg) scale(107%, 87%); } /* кадр 12 */
+  15% { transform: rotate(-5deg) scale(102%, 91%); } /* кадр 13 */
+  20% { transform: rotate(-19deg) scale(101%, 89%); } /* кадр 14 */
+  25% { transform: rotate(-16deg) scale(102%, 86%); } /* кадр 15 */
+  30% { transform: rotate(-16deg) scale(102%, 86%); } /* кадр 16 */
+  35% { transform: rotate(-16deg) scale(102%, 85%); } /* кадр 17 */
+  40% { transform: rotate(-16deg) scale(101%, 85%); } /* кадр 18 */
+  45% { transform: rotate(-12deg) scale(100%, 86%); } /* кадр 19 */
+  50% { transform: rotate(-5deg) scale(100%, 91%); } /* кадр 20 */
+  55% { transform: rotate(-1deg) scale(100%, 96%); } /* кадр 21 */
+  60% { transform: none; } /* кадр 22 */
+  65% { transform: none; } /* кадр 23 */
+  70%, 100% { transform: none; } /* кадр 24 — снова полёт */
+}
+
+@keyframes dodge-lines-high-left {
+  from { background-image: url("../img/oblom-lines-dodge-high-left.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-dodge-high-left.png"); background-size: 1400% 100%; background-position: 100% 0; }
+}
+
+@keyframes dodge-trail-high-left {
+  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-left.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-left.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-sparks-high-left {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-left.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-left.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-body-high-left {
+  from { visibility: visible; background-image: url("../img/oblom-dodge-high-left.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-dodge-high-left.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-shift-high-right {
+  0% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 10 */
+  5% { translate: calc(-4 * var(--px)) calc(-3 * var(--px)); } /* кадр 11 */
+  10% { translate: calc(-9 * var(--px)) calc(-8 * var(--px)); } /* кадр 12 */
+  15% { translate: calc(12 * var(--px)) calc(14 * var(--px)); } /* кадр 13 */
+  20% { translate: calc(55 * var(--px)) calc(80 * var(--px)); } /* кадр 14 */
+  25% { translate: calc(80 * var(--px)) calc(140 * var(--px)); } /* кадр 15 */
+  30% { translate: calc(92 * var(--px)) calc(166 * var(--px)); } /* кадр 16 */
+  35% { translate: calc(98 * var(--px)) calc(176 * var(--px)); } /* кадр 17 */
+  40% { translate: calc(100 * var(--px)) calc(174 * var(--px)); } /* кадр 18 */
+  45% { translate: calc(92 * var(--px)) calc(160 * var(--px)); } /* кадр 19 */
+  50% { translate: calc(66 * var(--px)) calc(112 * var(--px)); } /* кадр 20 */
+  55% { translate: calc(30 * var(--px)) calc(50 * var(--px)); } /* кадр 21 */
+  60% { translate: calc(6 * var(--px)) calc(10 * var(--px)); } /* кадр 22 */
+  65% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 23 */
+  70%, 100% { translate: 0 0; } /* кадр 24 — снова полёт */
+}
+
+@keyframes dodge-pose-high-right {
+  0% { transform: none; } /* кадр 10 */
+  5% { transform: rotate(0deg) scale(101%, 97%); } /* кадр 11 */
+  10% { transform: rotate(-5deg) scale(107%, 87%); } /* кадр 12 */
+  15% { transform: rotate(5deg) scale(102%, 91%); } /* кадр 13 */
+  20% { transform: rotate(19deg) scale(101%, 89%); } /* кадр 14 */
+  25% { transform: rotate(16deg) scale(102%, 86%); } /* кадр 15 */
+  30% { transform: rotate(16deg) scale(102%, 86%); } /* кадр 16 */
+  35% { transform: rotate(16deg) scale(102%, 85%); } /* кадр 17 */
+  40% { transform: rotate(16deg) scale(101%, 85%); } /* кадр 18 */
+  45% { transform: rotate(12deg) scale(100%, 86%); } /* кадр 19 */
+  50% { transform: rotate(5deg) scale(100%, 91%); } /* кадр 20 */
+  55% { transform: rotate(1deg) scale(100%, 96%); } /* кадр 21 */
+  60% { transform: none; } /* кадр 22 */
+  65% { transform: none; } /* кадр 23 */
+  70%, 100% { transform: none; } /* кадр 24 — снова полёт */
+}
+
+@keyframes dodge-lines-high-right {
+  from { background-image: url("../img/oblom-lines-dodge-high-right.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-dodge-high-right.png"); background-size: 1400% 100%; background-position: 100% 0; }
+}
+
+@keyframes dodge-trail-high-right {
+  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-right.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-right.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-sparks-high-right {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-right.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-right.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-body-high-right {
+  from { visibility: visible; background-image: url("../img/oblom-dodge-high-right.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-dodge-high-right.png"); background-position: 100% 0; }
+}
+
+/* Змейка: влево, над баблом вправо и обратно. Путь — тот же, что в motion/oblom-tricks.mjs */
+@keyframes dodge-shift-snake {
+  0% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 10 */
+  5% { translate: calc(4 * var(--px)) calc(-2 * var(--px)); } /* кадр 11 */
+  10% { translate: calc(12 * var(--px)) calc(-5 * var(--px)); } /* кадр 12 */
+  15% { translate: calc(-50 * var(--px)) calc(-20 * var(--px)); } /* кадр 13 */
+  20% { translate: calc(-150 * var(--px)) calc(-55 * var(--px)); } /* кадр 14 */
+  25% { translate: calc(-195 * var(--px)) calc(-78 * var(--px)); } /* кадр 15 */
+  30% { translate: calc(-150 * var(--px)) calc(-98 * var(--px)); } /* кадр 16 */
+  35% { translate: calc(-30 * var(--px)) calc(-90 * var(--px)); } /* кадр 17 */
+  40% { translate: calc(110 * var(--px)) calc(-55 * var(--px)); } /* кадр 18 */
+  45% { translate: calc(195 * var(--px)) calc(0 * var(--px)); } /* кадр 19 */
+  50% { translate: calc(185 * var(--px)) calc(40 * var(--px)); } /* кадр 20 */
+  55% { translate: calc(110 * var(--px)) calc(45 * var(--px)); } /* кадр 21 */
+  60% { translate: calc(38 * var(--px)) calc(18 * var(--px)); } /* кадр 22 */
+  65% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 23 */
+  70%, 100% { translate: 0 0; } /* кадр 24 — снова полёт */
+}
+
+@keyframes dodge-lines-snake {
+  from { background-image: url("../img/oblom-lines-dodge-snake.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-dodge-snake.png"); background-size: 1400% 100%; background-position: 100% 0; }
+}
+
+@keyframes dodge-trail-snake {
+  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-snake.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-snake.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-sparks-snake {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-snake.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-snake.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-body-snake {
+  from { visibility: visible; background-image: url("../img/oblom-dodge-snake.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-dodge-snake.png"); background-position: 100% 0; }
+}
+
+/* Мёртвая петля: вниз, влево, вверх ногами, вправо и домой. Путь — тот же, что в motion/oblom-tricks.mjs */
+@keyframes dodge-shift-loop {
+  0% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 10 */
+  5% { translate: calc(6 * var(--px)) calc(4 * var(--px)); } /* кадр 11 */
+  10% { translate: calc(16 * var(--px)) calc(14 * var(--px)); } /* кадр 12 */
+  15% { translate: calc(-20 * var(--px)) calc(70 * var(--px)); } /* кадр 13 */
+  20% { translate: calc(-110 * var(--px)) calc(112 * var(--px)); } /* кадр 14 */
+  25% { translate: calc(-205 * var(--px)) calc(70 * var(--px)); } /* кадр 15 */
+  30% { translate: calc(-236 * var(--px)) calc(-25 * var(--px)); } /* кадр 16 */
+  35% { translate: calc(-185 * var(--px)) calc(-120 * var(--px)); } /* кадр 17 */
+  40% { translate: calc(-75 * var(--px)) calc(-168 * var(--px)); } /* кадр 18 */
+  45% { translate: calc(55 * var(--px)) calc(-165 * var(--px)); } /* кадр 19 */
+  50% { translate: calc(165 * var(--px)) calc(-112 * var(--px)); } /* кадр 20 */
+  55% { translate: calc(222 * var(--px)) calc(-20 * var(--px)); } /* кадр 21 */
+  60% { translate: calc(180 * var(--px)) calc(72 * var(--px)); } /* кадр 22 */
+  65% { translate: calc(85 * var(--px)) calc(112 * var(--px)); } /* кадр 23 */
+  70% { translate: calc(15 * var(--px)) calc(80 * var(--px)); } /* кадр 24 */
+  75% { translate: calc(-8 * var(--px)) calc(30 * var(--px)); } /* кадр 25 */
+  80% { translate: calc(-4 * var(--px)) calc(6 * var(--px)); } /* кадр 26 */
+  85% { translate: calc(0 * var(--px)) calc(0 * var(--px)); } /* кадр 27 */
+  90%, 100% { translate: 0 0; } /* кадр 28 — снова полёт */
+}
+
+@keyframes dodge-lines-loop {
+  from { background-image: url("../img/oblom-lines-dodge-loop.png"); background-size: 1800% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-dodge-loop.png"); background-size: 1800% 100%; background-position: 100% 0; }
+}
+
+@keyframes dodge-trail-loop {
+  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-loop.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-loop.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-sparks-loop {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-loop.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-loop.png"); background-position: 100% 0; }
+}
+
+@keyframes dodge-body-loop {
+  from { visibility: visible; background-image: url("../img/oblom-dodge-loop.png"); background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-dodge-loop.png"); background-position: 100% 0; }
+}

@@ -1,0 +1,250 @@
+/* Вылет Облома из звезды: движение по скроллу, в обе стороны.
+
+   S — сколько пролистали (svh) с момента, когда экран полёта начал въезжать снизу (звезда в тот же миг поехала вверх):
+   2–14     выстрел: Облом летит под жёлтой звездой, его не видно, звезда отдаёт (sleep-motion.css)
+   14–32    пике: выходит из-под нижнего края звезды, воздух летит вверх, к звезде
+   32–84    поворот: проходит нижнюю точку (44) и поднимается к нам; точка схода линий уходит ему за спину
+   84–120   растёт, линии раскрываются вместе с ним
+   120      те же линии продолжает обычный полёт
+   128      обычный полёт, искры
+   160      на месте: призыв, через 400 мс кнопка
+
+   Скролл ведёт путь, размер и номер позы; циклы спрайтов идут по времени — где бы ни остановились, всё живое.
+   Ключи — проценты от 200svh: S = 2 × ключ.
+   Без движения или без view-timeline этого блока нет: Облом и линии сразу на месте, кнопка видна */
+
+/* Центр тела от его места в полёте, px макета, и остаток въезда экрана, svh */
+@property --arrive-y { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --arrive-lift { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+@property --arrive-size { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
+
+@property --arrive-pose { syntax: "<integer>"; inherits: true; initial-value: 0; } /* 1–7 — позы вылета, 8 — обычный полёт */
+@property --arrive-sway { syntax: "<number>"; inherits: true; initial-value: 1; } /* размах восьмёрки и крена, 0–1 */
+@property --arrive-landed { syntax: "<integer>"; inherits: true; initial-value: 1; } /* 1 — долетел */
+@property --arrive-wind { syntax: "<integer>"; inherits: true; initial-value: 9; } /* 0–8 — стадия поворота линий, 9 — обычные линии полёта */
+
+@supports (view-timeline: --arrive block) {
+  @media (prefers-reduced-motion: no-preference) {
+    .arrive {
+      /* Во время вылета восьмёрка и крен приглушены */
+      --course-x-amp: calc(24 * var(--arrive-sway));
+      --course-y-amp: calc(16 * var(--arrive-sway));
+      --bank-amp: calc(3deg * var(--arrive-sway));
+
+      /* Где Облом: здесь же центр линий */
+      --arrive-place: 0 calc(var(--arrive-y) * var(--px) - var(--arrive-lift) * 1svh);
+
+      container-name: arrive;
+      height: 200svh;
+      view-timeline: --arrive block;
+      animation:
+        flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite,
+        arrive-pose step-end both,
+        arrive-sway linear both,
+        arrive-landed step-end both,
+        arrive-wind step-end both,
+        arrive-grow linear both,
+        arrive-path linear both,
+        arrive-lift linear both;
+      animation-timeline: auto, --arrive, --arrive, --arrive, --arrive, --arrive, --arrive, --arrive;
+      animation-range:
+        normal,
+        cover 0svh cover 200svh,
+        cover 0svh cover 200svh,
+        cover 0svh cover 200svh,
+        cover 0svh cover 200svh,
+        cover 0svh cover 200svh,
+        cover 0svh cover 200svh,
+        cover 0svh cover 200svh;
+    }
+
+    /* Облом и линии вокруг него — одно целое: место и размер общие */
+    .arrive .flight__oblom,
+    .arrive__wind,
+    .arrive .flight__screen::before {
+      translate: var(--arrive-place);
+      scale: var(--arrive-size);
+    }
+
+    /* Кадры линий — на тех же часах, что у обычных линий полёта, поэтому на стыке ничего не сбивается */
+    .arrive__wind {
+      background-position-y: calc(100% * var(--arrive-wind) / 8);
+      animation: wind-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
+    }
+
+    /* До 120 — линии вылета, дальше — обычные */
+    @container arrive not style(--arrive-wind: 9) {
+      .arrive__wind {
+        visibility: visible;
+      }
+
+      .arrive .flight__screen::before {
+        visibility: hidden;
+      }
+    }
+
+    /* Без звезды не вылетает: пока она не закрыла сцену, ни Облома, ни линий. С S = 120 видны всегда */
+    @container arrive not style(--arrive-wind: 9) {
+      @container scene style(--covered: 0) {
+        .arrive .flight__oblom,
+        .arrive__wind {
+          visibility: hidden;
+        }
+      }
+    }
+
+    /* Фон даёт body: под экраном видны нижние лучи звезды */
+    .arrive .flight__screen {
+      background: none;
+    }
+
+    /* Позы 1–7: свой слой поверх, обычный цикл под ним идёт дальше, но не виден — к позе 8 он в такт с линиями.
+       Позу выбирает скролл, кадр лупа (6 кадров, 600 мс) — время */
+    @container arrive not style(--arrive-pose: 8) {
+      .oblom__body,
+      .oblom__trail {
+        background-image: none;
+      }
+
+      .oblom__body::before,
+      .oblom__trail::before {
+        content: "";
+        position: absolute;
+        top: var(--arrive-top, 0);
+        left: var(--arrive-left, 0);
+        width: var(--arrive-width, 100%);
+        height: var(--arrive-height, 100%);
+        background: var(--arrive-image) 0 0 / calc(var(--arrive-frames) * 100%) 100% no-repeat;
+        image-rendering: pixelated;
+        animation: arrive-loop 600ms steps(6, jump-none) infinite;
+      }
+    }
+
+    /* Искры — только в обычном полёте (S от 128) */
+    @container arrive not style(--arrive-pose: 8) {
+      .oblom__sparks {
+        visibility: hidden;
+      }
+    }
+
+    /* Облом на месте — появляется призыв, через 400 мс первая кнопка; начатый раунд не трогаем */
+    @container arrive style(--arrive-landed: 1) {
+      .flight__hint {
+        animation: shout-appear 200ms step-end forwards;
+      }
+
+      .arrive__view:not(:has(.shout__trigger:checked)) .shout--1 {
+        .shout__button,
+        .shout__trigger {
+          visibility: hidden;
+        }
+
+        .shout__button {
+          animation: shout-appear 200ms step-end 400ms forwards;
+        }
+
+        .shout__trigger {
+          animation: shout-show 1ms 400ms forwards;
+        }
+      }
+    }
+
+    @container arrive style(--arrive-landed: 0) {
+      .flight__hint {
+        visibility: hidden;
+      }
+
+      .arrive__view:not(:has(.shout__trigger:checked)) .shout--1 :is(.shout__button, .shout__trigger) {
+        visibility: hidden;
+      }
+    }
+  }
+}
+
+/* Путь — по прямой, ровно по центру: из-под звезды вниз и обратно к середине */
+@keyframes arrive-path {
+  0%, 1% { --arrive-y: -16; } /* 2: под звездой */
+  4% { --arrive-y: 6; } /* 8: ещё под звездой */
+  7% { --arrive-y: 48; } /* 14: показывается из-под края */
+  11% { --arrive-y: 114; } /* 22 */
+  16% { --arrive-y: 150; } /* 32 */
+  22% { --arrive-y: 165; } /* 44: нижняя точка дуги */
+  29% { --arrive-y: 160; } /* 58 */
+  37% { --arrive-y: 140; } /* 74 */
+  46% { --arrive-y: 108; } /* 92 */
+  55% { --arrive-y: 72; } /* 110 */
+  64% { --arrive-y: 36; } /* 128: обычный полёт */
+  72% { --arrive-y: 8; } /* 144 */
+  76% { --arrive-y: 0; } /* 152: небольшой перелёт */
+  80%, 100% { --arrive-y: 0; } /* 160: на месте */
+}
+
+/* До S = 100 экран ещё едет снизу: поднимаем Облома на остаток, 100 − S */
+@keyframes arrive-lift {
+  0% { --arrive-lift: 100; }
+  50%, 100% { --arrive-lift: 0; }
+}
+
+@keyframes arrive-grow {
+  0%, 1% { --arrive-size: 0%; } /* 2 */
+  4% { --arrive-size: 16%; } /* 8 */
+  7% { --arrive-size: 20%; } /* 14 */
+  11% { --arrive-size: 22%; } /* 22 */
+  16% { --arrive-size: 25%; } /* 32 */
+  22% { --arrive-size: 29%; } /* 44 */
+  29% { --arrive-size: 35%; } /* 58 */
+  37% { --arrive-size: 43%; } /* 74 */
+  46% { --arrive-size: 54%; } /* 92 */
+  55% { --arrive-size: 67%; } /* 110 */
+  64% { --arrive-size: 82%; } /* 128 */
+  72% { --arrive-size: 96%; } /* 144 */
+  76% { --arrive-size: 102%; } /* 152 */
+  80%, 100% { --arrive-size: 100%; } /* 160 */
+}
+
+/* Луп текущей позы: кадр = (поза − 1) × 6 + 0…5 */
+@keyframes arrive-loop {
+  from { background-position: calc(100% * (var(--arrive-pose) - 1) * 6 / (var(--arrive-frames) - 1)) 0; }
+  to { background-position: calc(100% * ((var(--arrive-pose) - 1) * 6 + 5) / (var(--arrive-frames) - 1)) 0; }
+}
+
+@keyframes arrive-pose {
+  0% { --arrive-pose: 1; } /* до S = 2 размер 0 — не видно */
+  10% { --arrive-pose: 2; }
+  16% { --arrive-pose: 3; }
+  23% { --arrive-pose: 4; }
+  32% { --arrive-pose: 5; }
+  42% { --arrive-pose: 6; }
+  52% { --arrive-pose: 7; }
+  64%, 100% { --arrive-pose: 8; }
+}
+
+@keyframes arrive-sway {
+  0%, 55% { --arrive-sway: 0; }
+  80%, 100% { --arrive-sway: 1; }
+}
+
+@keyframes arrive-wind {
+  0% { --arrive-wind: 0; }
+  11% { --arrive-wind: 1; }
+  16% { --arrive-wind: 2; }
+  21% { --arrive-wind: 3; }
+  27% { --arrive-wind: 4; }
+  33% { --arrive-wind: 5; }
+  40% { --arrive-wind: 6; }
+  47% { --arrive-wind: 7; }
+  54% { --arrive-wind: 8; }
+  60%, 100% { --arrive-wind: 9; }
+}
+
+/* Кадр линий вылета: по горизонтали, стадию по вертикали выбирает скролл */
+@keyframes wind-frames {
+  from { background-position-x: 0; }
+  to { background-position-x: 100%; }
+}
+
+@keyframes arrive-landed {
+  0% { --arrive-landed: 0; }
+  80%, 100% { --arrive-landed: 1; }
+}

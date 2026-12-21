@@ -1,0 +1,676 @@
+/* Подушки: движение. 10 fps, кадр = 100 мс; кадр 0 броска — клик по его столбцу.
+
+   Бросок N (N = 1 слева, 2 справа, 3 снизу, от зрителя):
+     0      столбец гаснет; тело → oblom-hit-N (13 кадров: замечает, пугается, удар, приходит в себя);
+            подушка вылетает из-за края: летит по дуге (боковые — подброшены вверх и падают на Облома,
+            центральная — от зрителя, большая и уменьшается), крутится и вытянута по ходу полёта
+     5      удар: подушку сплющило об Облома, она чуть вдавилась; след, искры, линии → спрайты удара (8 кадров);
+            5–7 тряска экрана, 5–8 отдача Облома; уже висящие подушки вздрагивают от удара;
+            5–16 фон мягко краснеет и плавно тает обратно в жёлтый
+     6–9    подушка пружинит: отскок, перелёт, успокоилась
+     8      горит следующий столбец (pillows.css)
+     13     все слои — новые лупы с m01: oblom-fly-pN, trail-slow-N, sparks-slow-N (24), lines-slow-N (27 / 30 / 34);
+            висящие подушки пружинят на толчках Облома (кадры 4 и 16 лупа): отстают вниз, сжимаются, возвращаются
+   После 3-го броска (от его клика):
+     37–38  тело → oblom-shake-off, след / искры / линии → *-unslow (8 кадров); подушки поджимаются (замах)
+     39–45  рывок: подушки разлетаются по баллистике — у каждой своя скорость, вращение, гравитация
+     45     все обычные лупы с m01; с 46 подушек нет
+
+   Как устроено: следующий бросок дописывает свои анимации в конец списка предыдущего.
+   Анимации с теми же именами продолжают идти (не перезапускаются), новые стартуют с клика,
+   а позже в списке — главнее: удар следующего броска перекрывает луп предыдущего.
+   Слои удара больше боксов циклов — рисуются ::after (как увороты), обычные циклы на это время прячутся.
+   Ключи пружины и вздрагивания считаются от места подушки (--pillow-x/y/rot/scale в pillows.css).
+   Наклон подушки — целые градусы, меняется только раз в кадр.
+   Без движения — в конце файла */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Столбец мигает: 4 кадра горит, 2 нет */
+  .pillows__aim--1 {
+    animation: pillows-blink 600ms step-end infinite;
+  }
+
+  .pillows:has(#pillow-1:checked) .pillows__aim--2,
+  .pillows:has(#pillow-2:checked) .pillows__aim--3 {
+    animation:
+      pillows-aim-show 1ms 800ms forwards,
+      pillows-blink 600ms step-end 800ms infinite;
+  }
+
+  /* Нажатый столбец гаснет — правило позже мигания, иначе мигание перебило бы */
+  .pillows:has(#pillow-1:checked) .pillows__aim--1,
+  .pillows:has(#pillow-2:checked) .pillows__aim--2,
+  .pillows:has(#pillow-3:checked) .pillows__aim--3 {
+    animation: none;
+  }
+
+  /* ---- Бросок 1 ---- */
+  .pillows:has(#pillow-1:checked) .flight__screen {
+    animation:
+      pillows-shake-1 300ms step-end 500ms,
+      pillows-red-1 1200ms 500ms;
+  }
+  .pillows:has(#pillow-1:checked) .flight__screen::before {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      pillows-lines-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-lines-slow-1 2700ms steps(27, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-1:checked) .oblom__recoil {
+    animation:
+      pillows-recoil-1 400ms step-end 500ms;
+  }
+  .pillows:has(#pillow-1:checked) .oblom__body {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      pillows-hide 1ms forwards;
+  }
+  .pillows:has(#pillow-1:checked) .oblom__trail {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      flight-phase var(--flight-cycle) var(--trail-lag) steps(var(--flight-frames), jump-end) infinite,
+      pillows-hide 1ms 500ms forwards;
+  }
+  .pillows:has(#pillow-1:checked) .oblom__sparks {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      flight-phase var(--flight-cycle) var(--trail-lag) steps(var(--flight-frames), jump-end) infinite,
+      pillows-hide 1ms 500ms forwards;
+  }
+  .pillows:has(#pillow-1:checked) .oblom__body::after {
+    animation:
+      pillows-body-hit-1 1300ms steps(13, jump-none),
+      pillows-body-fly-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-1:checked) .oblom__trail::after {
+    animation:
+      pillows-trail-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-trail-slow-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-1:checked) .oblom__sparks::after {
+    animation:
+      pillows-sparks-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-sparks-slow-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-1:checked) .pillows__pillow--1 {
+    animation:
+      pillows-fly-1 1000ms step-end forwards,
+      pillows-bob-1 var(--sprite-cycle) step-end 1300ms infinite;
+  }
+  /* ---- Бросок 2 ---- */
+  .pillows:has(#pillow-2:checked) .flight__screen {
+    animation:
+      pillows-shake-1 300ms step-end 500ms,
+      pillows-red-1 1200ms 500ms,
+      pillows-shake-2 300ms step-end 500ms,
+      pillows-red-2 1200ms 500ms;
+  }
+  .pillows:has(#pillow-2:checked) .flight__screen::before {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      pillows-lines-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-lines-slow-1 2700ms steps(27, jump-none) 1300ms infinite,
+      pillows-lines-hit-2 800ms steps(8, jump-none) 500ms,
+      pillows-lines-slow-2 3000ms steps(30, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-2:checked) .oblom__recoil {
+    animation:
+      pillows-recoil-1 400ms step-end 500ms,
+      pillows-recoil-2 400ms step-end 500ms;
+  }
+  .pillows:has(#pillow-2:checked) .oblom__body::after {
+    animation:
+      pillows-body-hit-1 1300ms steps(13, jump-none),
+      pillows-body-fly-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-body-hit-2 1300ms steps(13, jump-none),
+      pillows-body-fly-2 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-2:checked) .oblom__trail::after {
+    animation:
+      pillows-trail-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-trail-slow-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-trail-hit-2 800ms steps(8, jump-none) 500ms,
+      pillows-trail-slow-2 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-2:checked) .oblom__sparks::after {
+    animation:
+      pillows-sparks-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-sparks-slow-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-sparks-hit-2 800ms steps(8, jump-none) 500ms,
+      pillows-sparks-slow-2 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite;
+  }
+  .pillows:has(#pillow-2:checked) .pillows__pillow--1 {
+    animation:
+      pillows-fly-1 1000ms step-end forwards,
+      pillows-bob-1 var(--sprite-cycle) step-end 1300ms infinite,
+      pillows-jolt-2 400ms step-end 500ms,
+      pillows-bob-2 var(--sprite-cycle) step-end 1300ms infinite;
+  }
+  .pillows:has(#pillow-2:checked) .pillows__pillow--2 {
+    animation:
+      pillows-fly-2 1000ms step-end forwards,
+      pillows-bob-2 var(--sprite-cycle) step-end 1300ms infinite;
+  }
+  /* ---- Бросок 3 ---- */
+  .pillows:has(#pillow-3:checked) .flight__screen {
+    animation:
+      pillows-shake-1 300ms step-end 500ms,
+      pillows-red-1 1200ms 500ms,
+      pillows-shake-2 300ms step-end 500ms,
+      pillows-red-2 1200ms 500ms,
+      pillows-shake-3 300ms step-end 500ms,
+      pillows-red-3 1200ms 500ms;
+  }
+  .pillows:has(#pillow-3:checked) .flight__screen::before {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      pillows-lines-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-lines-slow-1 2700ms steps(27, jump-none) 1300ms infinite,
+      pillows-lines-hit-2 800ms steps(8, jump-none) 500ms,
+      pillows-lines-slow-2 3000ms steps(30, jump-none) 1300ms infinite,
+      pillows-lines-hit-3 800ms steps(8, jump-none) 500ms,
+      pillows-lines-slow-3 3400ms steps(34, jump-none) 1300ms infinite,
+      pillows-lines-unslow 800ms steps(8, jump-none) 3700ms,
+      pillows-lines-end var(--sprite-cycle) steps(24, jump-none) 4500ms infinite;
+  }
+  .pillows:has(#pillow-3:checked) .oblom__recoil {
+    animation:
+      pillows-recoil-1 400ms step-end 500ms,
+      pillows-recoil-2 400ms step-end 500ms,
+      pillows-recoil-3 400ms step-end 500ms;
+  }
+  .pillows:has(#pillow-3:checked) .oblom__body {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      pillows-hide 1ms forwards,
+      pillows-body-end var(--sprite-cycle) steps(24, jump-none) 4500ms infinite;
+  }
+  .pillows:has(#pillow-3:checked) .oblom__trail {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      flight-phase var(--flight-cycle) var(--trail-lag) steps(var(--flight-frames), jump-end) infinite,
+      pillows-hide 1ms 500ms forwards,
+      pillows-trail-end var(--sprite-cycle) steps(24, jump-none) 4500ms infinite;
+  }
+  .pillows:has(#pillow-3:checked) .oblom__sparks {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      flight-phase var(--flight-cycle) var(--trail-lag) steps(var(--flight-frames), jump-end) infinite,
+      pillows-hide 1ms 500ms forwards,
+      pillows-sparks-end var(--sprite-cycle) steps(24, jump-none) 4500ms infinite;
+  }
+  .pillows:has(#pillow-3:checked) .oblom__body::after {
+    animation:
+      pillows-body-hit-1 1300ms steps(13, jump-none),
+      pillows-body-fly-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-body-hit-2 1300ms steps(13, jump-none),
+      pillows-body-fly-2 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-body-hit-3 1300ms steps(13, jump-none),
+      pillows-body-fly-3 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-body-shake-off 800ms steps(8, jump-none) 3700ms,
+      pillows-layer-off 1ms 4500ms forwards;
+  }
+  .pillows:has(#pillow-3:checked) .oblom__trail::after {
+    animation:
+      pillows-trail-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-trail-slow-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-trail-hit-2 800ms steps(8, jump-none) 500ms,
+      pillows-trail-slow-2 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-trail-hit-3 800ms steps(8, jump-none) 500ms,
+      pillows-trail-slow-3 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-trail-unslow 800ms steps(8, jump-none) 3700ms,
+      pillows-layer-off 1ms 4500ms forwards;
+  }
+  .pillows:has(#pillow-3:checked) .oblom__sparks::after {
+    animation:
+      pillows-sparks-hit-1 800ms steps(8, jump-none) 500ms,
+      pillows-sparks-slow-1 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-sparks-hit-2 800ms steps(8, jump-none) 500ms,
+      pillows-sparks-slow-2 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-sparks-hit-3 800ms steps(8, jump-none) 500ms,
+      pillows-sparks-slow-3 var(--sprite-cycle) steps(24, jump-none) 1300ms infinite,
+      pillows-sparks-unslow 800ms steps(8, jump-none) 3700ms,
+      pillows-layer-off 1ms 4500ms forwards;
+  }
+  .pillows:has(#pillow-3:checked) .pillows__pillow--1 {
+    animation:
+      pillows-fly-1 1000ms step-end forwards,
+      pillows-bob-1 var(--sprite-cycle) step-end 1300ms infinite,
+      pillows-jolt-2 400ms step-end 500ms,
+      pillows-bob-2 var(--sprite-cycle) step-end 1300ms infinite,
+      pillows-jolt-3 400ms step-end 500ms,
+      pillows-bob-3 var(--sprite-cycle) step-end 1300ms infinite,
+      pillows-off-1 900ms step-end 3700ms forwards;
+  }
+  .pillows:has(#pillow-3:checked) .pillows__pillow--2 {
+    animation:
+      pillows-fly-2 1000ms step-end forwards,
+      pillows-bob-2 var(--sprite-cycle) step-end 1300ms infinite,
+      pillows-jolt-3 400ms step-end 500ms,
+      pillows-bob-3 var(--sprite-cycle) step-end 1300ms infinite,
+      pillows-off-2 900ms step-end 3700ms forwards;
+  }
+  .pillows:has(#pillow-3:checked) .pillows__pillow--3 {
+    animation:
+      pillows-fly-3 1000ms step-end forwards,
+      pillows-bob-3 var(--sprite-cycle) step-end 1300ms infinite,
+      pillows-off-3 900ms step-end 3700ms forwards;
+  }
+}
+
+@keyframes pillows-blink {
+  0% { background-color: rgb(255 0 0 / 30%); } /* кадры 0–3 */
+  67% { background-color: transparent; } /* кадры 4–5 */
+}
+
+/* Обычный цикл слоя спрятан, пока играет слой подушек */
+@keyframes pillows-hide {
+  from, to { background-image: none; }
+}
+
+/* Слои подушек выключены (кадр 45) */
+@keyframes pillows-layer-off {
+  to { visibility: hidden; background-image: none; }
+}
+
+/* Кадр 45: обычные лупы с m01 */
+@keyframes pillows-body-end {
+  from { background-image: url("../img/oblom-fly-fast.png"); background-position: 0 0; }
+  to { background-image: url("../img/oblom-fly-fast.png"); background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-end {
+  from { background-image: url("../img/oblom-trail.png"); background-position: 0 0; }
+  to { background-image: url("../img/oblom-trail.png"); background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-end {
+  from { background-image: url("../img/oblom-trail-sparks.png"); background-position: 0 0; }
+  to { background-image: url("../img/oblom-trail-sparks.png"); background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-end {
+  from { background-image: url("../img/oblom-lines.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+/* Спрайты бросков */
+@keyframes pillows-body-hit-1 {
+  from { visibility: visible; background-image: url("../img/oblom-hit-1.png"); background-size: 1300% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-hit-1.png"); background-size: 1300% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-body-fly-1 {
+  from { visibility: visible; background-image: url("../img/oblom-fly-p1.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-fly-p1.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-hit-1 {
+  from { visibility: visible; background-image: url("../img/oblom-trail-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-slow-1 {
+  from { visibility: visible; background-image: url("../img/oblom-trail-slow-1.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-slow-1.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-hit-1 {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-slow-1 {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-slow-1.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-slow-1.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-hit-1 {
+  from { background-image: url("../img/oblom-lines-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-slow-1 {
+  from { background-image: url("../img/oblom-lines-slow-1.png"); background-size: 2700% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-slow-1.png"); background-size: 2700% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-body-hit-2 {
+  from { visibility: visible; background-image: url("../img/oblom-hit-2.png"); background-size: 1300% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-hit-2.png"); background-size: 1300% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-body-fly-2 {
+  from { visibility: visible; background-image: url("../img/oblom-fly-p2.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-fly-p2.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-hit-2 {
+  from { visibility: visible; background-image: url("../img/oblom-trail-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-slow-2 {
+  from { visibility: visible; background-image: url("../img/oblom-trail-slow-2.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-slow-2.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-hit-2 {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-slow-2 {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-slow-2.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-slow-2.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-hit-2 {
+  from { background-image: url("../img/oblom-lines-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-slow-2 {
+  from { background-image: url("../img/oblom-lines-slow-2.png"); background-size: 3000% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-slow-2.png"); background-size: 3000% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-body-hit-3 {
+  from { visibility: visible; background-image: url("../img/oblom-hit-3.png"); background-size: 1300% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-hit-3.png"); background-size: 1300% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-body-fly-3 {
+  from { visibility: visible; background-image: url("../img/oblom-fly-p3.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-fly-p3.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-hit-3 {
+  from { visibility: visible; background-image: url("../img/oblom-trail-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-slow-3 {
+  from { visibility: visible; background-image: url("../img/oblom-trail-slow-3.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-slow-3.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-hit-3 {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-slow-3 {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-slow-3.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-slow-3.png"); background-size: 2400% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-hit-3 {
+  from { background-image: url("../img/oblom-lines-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-slow-3 {
+  from { background-image: url("../img/oblom-lines-slow-3.png"); background-size: 3400% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-slow-3.png"); background-size: 3400% 100%; background-position: 100% 0; }
+}
+
+/* Стряхивание */
+@keyframes pillows-body-shake-off {
+  from { visibility: visible; background-image: url("../img/oblom-shake-off.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-shake-off.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-trail-unslow {
+  from { visibility: visible; background-image: url("../img/oblom-trail-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-trail-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-sparks-unslow {
+  from { visibility: visible; background-image: url("../img/oblom-sparks-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; background-image: url("../img/oblom-sparks-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+@keyframes pillows-lines-unslow {
+  from { background-image: url("../img/oblom-lines-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { background-image: url("../img/oblom-lines-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
+}
+
+/* Тряска экрана, кадры 5–7 (px макета): боковые — по x по ходу подушки, центральная — по y вверх */
+@keyframes pillows-shake-1 {
+  0% { translate: calc(6 * var(--pmu)) 0; } /* кадр 5 */
+  33% { translate: calc(-3 * var(--pmu)) 0; } /* кадр 6 */
+  67% { translate: 0 0; } /* кадр 7 */
+}
+
+@keyframes pillows-shake-2 {
+  0% { translate: calc(-6 * var(--pmu)) 0; } /* кадр 5 */
+  33% { translate: calc(3 * var(--pmu)) 0; } /* кадр 6 */
+  67% { translate: 0 0; } /* кадр 7 */
+}
+
+@keyframes pillows-shake-3 {
+  0% { translate: 0 calc(-6 * var(--pmu)); } /* кадр 5 */
+  33% { translate: 0 calc(3 * var(--pmu)); } /* кадр 6 */
+  67% { translate: 0 0; } /* кадр 7 */
+}
+
+/* Попадание: фон мягко краснеет и плавно возвращается к жёлтому — не ступенькой, а переливом через оранжевый.
+   Нарастает за 100 мс (мягкий вход), держится, потом 1 с тает (замедляясь к концу). Своё имя на бросок —
+   при быстром следующем броске начинается заново */
+@keyframes pillows-red-1 {
+  0% { background-color: var(--c-yellow); animation-timing-function: ease-out; }
+  8% { background-color: color-mix(in srgb, var(--c-red) 85%, var(--c-yellow)); }
+  17% { background-color: color-mix(in srgb, var(--c-red) 85%, var(--c-yellow)); animation-timing-function: ease-in-out; }
+  100% { background-color: var(--c-yellow); }
+}
+
+@keyframes pillows-red-2 {
+  0% { background-color: var(--c-yellow); animation-timing-function: ease-out; }
+  8% { background-color: color-mix(in srgb, var(--c-red) 85%, var(--c-yellow)); }
+  17% { background-color: color-mix(in srgb, var(--c-red) 85%, var(--c-yellow)); animation-timing-function: ease-in-out; }
+  100% { background-color: var(--c-yellow); }
+}
+
+@keyframes pillows-red-3 {
+  0% { background-color: var(--c-yellow); animation-timing-function: ease-out; }
+  8% { background-color: color-mix(in srgb, var(--c-red) 85%, var(--c-yellow)); }
+  17% { background-color: color-mix(in srgb, var(--c-red) 85%, var(--c-yellow)); animation-timing-function: ease-in-out; }
+  100% { background-color: var(--c-yellow); }
+}
+
+/* Отдача Облома, кадры 5–8: сдвиг (px макета) и масштаб целиком */
+@keyframes pillows-recoil-1 {
+  0% { translate: calc(24 * var(--pmu)) 0; scale: 96%; } /* кадр 5 */
+  25% { translate: calc(12 * var(--pmu)) 0; scale: 98%; } /* кадр 6 */
+  50% { translate: calc(-4 * var(--pmu)) 0; scale: 100%; } /* кадр 7 */
+  75% { translate: 0 0; scale: 100%; } /* кадр 8 */
+}
+
+@keyframes pillows-recoil-2 {
+  0% { translate: calc(-24 * var(--pmu)) 0; scale: 96%; } /* кадр 5 */
+  25% { translate: calc(-12 * var(--pmu)) 0; scale: 98%; } /* кадр 6 */
+  50% { translate: calc(4 * var(--pmu)) 0; scale: 100%; } /* кадр 7 */
+  75% { translate: 0 0; scale: 100%; } /* кадр 8 */
+}
+
+@keyframes pillows-recoil-3 {
+  0% { translate: 0 calc(-16 * var(--pmu)); scale: 94%; } /* кадр 5 */
+  25% { translate: 0 calc(-8 * var(--pmu)); scale: 97%; } /* кадр 6 */
+  50% { translate: 0 calc(3 * var(--pmu)); scale: 100%; } /* кадр 7 */
+  75% { translate: 0 0; scale: 100%; } /* кадр 8 */
+}
+
+/* Полёт, удар и пружина подушки, кадры 0–9 (дальше держит последний — место из pillows.css).
+   0–4: дуга (подброшена и падает на Облома), вращение гаснет, вытянута по ходу полёта и уменьшается —
+   летит от зрителя вглубь; 5: удар — сплющило поперёк хода; 6–9: упругий отскок и успокоение.
+   x, y — px макета от центра бокса тела; масштаб по x и y, % */
+@keyframes pillows-fly-1 {
+  0% { visibility: visible; translate: calc(-900 * var(--pmu)) calc(330 * var(--pmu)); rotate: -80deg; scale: 160% 150%; } /* кадр 0: вылетела из-за края */
+  10% { visibility: visible; translate: calc(-731 * var(--pmu)) calc(156 * var(--pmu)); rotate: -55deg; scale: 146% 134%; } /* кадр 1 */
+  20% { visibility: visible; translate: calc(-562 * var(--pmu)) calc(39 * var(--pmu)); rotate: -35deg; scale: 132% 122%; } /* кадр 2 */
+  30% { visibility: visible; translate: calc(-393 * var(--pmu)) calc(-20 * var(--pmu)); rotate: -20deg; scale: 121% 110%; } /* кадр 3 */
+  40% { visibility: visible; translate: calc(-224 * var(--pmu)) calc(-21 * var(--pmu)); rotate: -8deg; scale: 112% 100%; } /* кадр 4 */
+  50% { visibility: visible; translate: calc(-43 * var(--pmu)) calc(35 * var(--pmu)); rotate: -6deg; scale: 84% 118%; } /* кадр 5: удар — сплющило, вдавилась */
+  60% { visibility: visible; translate: calc(-65 * var(--pmu)) calc(31 * var(--pmu)); rotate: -18deg; scale: 112% 92%; } /* кадр 6: отскок */
+  70% { visibility: visible; translate: calc(-52 * var(--pmu)) calc(35 * var(--pmu)); rotate: -12deg; scale: 96% 104%; } /* кадр 7: перелёт */
+  80% { visibility: visible; translate: calc(-56 * var(--pmu)) calc(35 * var(--pmu)); rotate: -15deg; scale: 102% 98%; } /* кадр 8 */
+  90%, 100% { visibility: visible; translate: calc(-55 * var(--pmu)) calc(35 * var(--pmu)); rotate: -14deg; scale: 100% 100%; } /* кадр 9: висит */
+}
+
+@keyframes pillows-fly-2 {
+  0% { visibility: visible; translate: calc(900 * var(--pmu)) calc(250 * var(--pmu)); rotate: 90deg; scale: 160% 150%; } /* кадр 0: вылетела из-за края */
+  10% { visibility: visible; translate: calc(732 * var(--pmu)) calc(63 * var(--pmu)); rotate: 62deg; scale: 146% 134%; } /* кадр 1 */
+  20% { visibility: visible; translate: calc(564 * var(--pmu)) calc(-60 * var(--pmu)); rotate: 40deg; scale: 132% 122%; } /* кадр 2 */
+  30% { visibility: visible; translate: calc(396 * var(--pmu)) calc(-119 * var(--pmu)); rotate: 24deg; scale: 121% 110%; } /* кадр 3 */
+  40% { visibility: visible; translate: calc(228 * var(--pmu)) calc(-114 * var(--pmu)); rotate: 14deg; scale: 112% 100%; } /* кадр 4 */
+  50% { visibility: visible; translate: calc(48 * var(--pmu)) calc(-45 * var(--pmu)); rotate: 6deg; scale: 84% 118%; } /* кадр 5: удар — сплющило, вдавилась */
+  60% { visibility: visible; translate: calc(70 * var(--pmu)) calc(-49 * var(--pmu)); rotate: 20deg; scale: 112% 92%; } /* кадр 6: отскок */
+  70% { visibility: visible; translate: calc(56 * var(--pmu)) calc(-45 * var(--pmu)); rotate: 10deg; scale: 96% 104%; } /* кадр 7: перелёт */
+  80% { visibility: visible; translate: calc(61 * var(--pmu)) calc(-45 * var(--pmu)); rotate: 14deg; scale: 102% 98%; } /* кадр 8 */
+  90%, 100% { visibility: visible; translate: calc(60 * var(--pmu)) calc(-45 * var(--pmu)); rotate: 12deg; scale: 100% 100%; } /* кадр 9: висит */
+}
+
+@keyframes pillows-fly-3 {
+  0% { visibility: visible; translate: calc(80 * var(--pmu)) calc(700 * var(--pmu)); rotate: 20deg; scale: 260% 260%; } /* кадр 0: вылетела из-за края */
+  10% { visibility: visible; translate: calc(64 * var(--pmu)) calc(494 * var(--pmu)); rotate: 14deg; scale: 206% 200%; } /* кадр 1 */
+  20% { visibility: visible; translate: calc(48 * var(--pmu)) calc(327 * var(--pmu)); rotate: 8deg; scale: 164% 160%; } /* кадр 2 */
+  30% { visibility: visible; translate: calc(32 * var(--pmu)) calc(198 * var(--pmu)); rotate: 3deg; scale: 136% 132%; } /* кадр 3 */
+  40% { visibility: visible; translate: calc(16 * var(--pmu)) calc(107 * var(--pmu)); rotate: -1deg; scale: 118% 116%; } /* кадр 4 */
+  50% { visibility: visible; translate: 0 calc(45 * var(--pmu)); rotate: -1deg; scale: 126% 90%; } /* кадр 5: удар — сплющило, вдавилась */
+  60% { visibility: visible; translate: 0 calc(62 * var(--pmu)); rotate: -5deg; scale: 100% 114%; } /* кадр 6: отскок */
+  70% { visibility: visible; translate: 0 calc(52 * var(--pmu)); rotate: -2deg; scale: 112% 104%; } /* кадр 7: перелёт */
+  80% { visibility: visible; translate: 0 calc(56 * var(--pmu)); rotate: -3deg; scale: 106% 110%; } /* кадр 8 */
+  90%, 100% { visibility: visible; translate: 0 calc(55 * var(--pmu)); rotate: -3deg; scale: 108% 108%; } /* кадр 9: висит */
+}
+
+/* Висящие подушки вздрагивают от удара следующей (кадры 5–8 её броска): толчок по ходу удара,
+   сжатие и отскок. Считается от места подушки (переменные в pillows.css) */
+@keyframes pillows-jolt-2 {
+  0% { translate: calc((var(--pillow-x) + -12) * var(--pmu)) calc((var(--pillow-y) + -2) * var(--pmu)); rotate: calc((var(--pillow-rot) + -4) * 1deg); scale: calc(var(--pillow-scale) * 96% / 100) calc(var(--pillow-scale) * 104% / 100); } /* кадр 5 */
+  25% { translate: calc((var(--pillow-x) + 6) * var(--pmu)) calc((var(--pillow-y) + 1) * var(--pmu)); rotate: calc((var(--pillow-rot) + 3) * 1deg); scale: calc(var(--pillow-scale) * 103% / 100) calc(var(--pillow-scale) * 98% / 100); } /* кадр 6 */
+  50% { translate: calc((var(--pillow-x) + -2) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + -1) * 1deg); scale: calc(var(--pillow-scale) * 99% / 100) calc(var(--pillow-scale) * 101% / 100); } /* кадр 7 */
+}
+
+@keyframes pillows-jolt-3 {
+  0% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -10) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 104% / 100) calc(var(--pillow-scale) * 94% / 100); } /* кадр 5 */
+  25% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 5) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 98% / 100) calc(var(--pillow-scale) * 103% / 100); } /* кадр 6 */
+  50% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -2) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 101% / 100) calc(var(--pillow-scale) * 99% / 100); } /* кадр 7 */
+}
+
+/* Висящие пружинят на толчках Облома (кадры 4 и 16 лупа oblom-fly-pN): на следующем кадре отстают вниз
+   и сплющиваются, потом подскакивают и садятся. Три одинаковые копии — для перезапуска с каждым новым лупом */
+@keyframes pillows-bob-1 {
+  0% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 0 */
+  21% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 6) * var(--pmu)); rotate: calc((var(--pillow-rot) + 1) * 1deg); scale: calc(var(--pillow-scale) * 104% / 100) calc(var(--pillow-scale) * 96% / 100); } /* кадр 5 */
+  25% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -3) * var(--pmu)); rotate: calc((var(--pillow-rot) + -1) * 1deg); scale: calc(var(--pillow-scale) * 98% / 100) calc(var(--pillow-scale) * 102% / 100); } /* кадр 6 */
+  29% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 7 */
+  71% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 6) * var(--pmu)); rotate: calc((var(--pillow-rot) + -1) * 1deg); scale: calc(var(--pillow-scale) * 104% / 100) calc(var(--pillow-scale) * 96% / 100); } /* кадр 17 */
+  75% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -3) * var(--pmu)); rotate: calc((var(--pillow-rot) + 1) * 1deg); scale: calc(var(--pillow-scale) * 98% / 100) calc(var(--pillow-scale) * 102% / 100); } /* кадр 18 */
+  79% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 19 */
+}
+
+@keyframes pillows-bob-2 {
+  0% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 0 */
+  21% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 6) * var(--pmu)); rotate: calc((var(--pillow-rot) + 1) * 1deg); scale: calc(var(--pillow-scale) * 104% / 100) calc(var(--pillow-scale) * 96% / 100); } /* кадр 5 */
+  25% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -3) * var(--pmu)); rotate: calc((var(--pillow-rot) + -1) * 1deg); scale: calc(var(--pillow-scale) * 98% / 100) calc(var(--pillow-scale) * 102% / 100); } /* кадр 6 */
+  29% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 7 */
+  71% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 6) * var(--pmu)); rotate: calc((var(--pillow-rot) + -1) * 1deg); scale: calc(var(--pillow-scale) * 104% / 100) calc(var(--pillow-scale) * 96% / 100); } /* кадр 17 */
+  75% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -3) * var(--pmu)); rotate: calc((var(--pillow-rot) + 1) * 1deg); scale: calc(var(--pillow-scale) * 98% / 100) calc(var(--pillow-scale) * 102% / 100); } /* кадр 18 */
+  79% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 19 */
+}
+
+@keyframes pillows-bob-3 {
+  0% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 0 */
+  21% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 6) * var(--pmu)); rotate: calc((var(--pillow-rot) + 1) * 1deg); scale: calc(var(--pillow-scale) * 104% / 100) calc(var(--pillow-scale) * 96% / 100); } /* кадр 5 */
+  25% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -3) * var(--pmu)); rotate: calc((var(--pillow-rot) + -1) * 1deg); scale: calc(var(--pillow-scale) * 98% / 100) calc(var(--pillow-scale) * 102% / 100); } /* кадр 6 */
+  29% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 7 */
+  71% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 6) * var(--pmu)); rotate: calc((var(--pillow-rot) + -1) * 1deg); scale: calc(var(--pillow-scale) * 104% / 100) calc(var(--pillow-scale) * 96% / 100); } /* кадр 17 */
+  75% { translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -3) * var(--pmu)); rotate: calc((var(--pillow-rot) + 1) * 1deg); scale: calc(var(--pillow-scale) * 98% / 100) calc(var(--pillow-scale) * 102% / 100); } /* кадр 18 */
+  79% { translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu)); rotate: calc((var(--pillow-rot) + 0) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100) calc(var(--pillow-scale) * 100% / 100); } /* кадр 19 */
+}
+
+/* Стряхивание, кадры 37–46 от клика 3-го броска (ключи по 1/9).
+   37–38: подушки поджимаются к телу (замах); 39: рывок — разлетаются, у каждой своя начальная скорость,
+   общая гравитация (скорость по y растёт на g каждый кадр) и вращение; к 46 улетели за экран.
+   Без начального места: последний ключ полёта уже стоит там, считаем от переменных */
+@keyframes pillows-off-1 {
+  0% { visibility: visible; translate: calc((var(--pillow-x) + 4) * var(--pmu)) calc((var(--pillow-y) + -2) * var(--pmu)); scale: calc(var(--pillow-scale) * 97% / 100) calc(var(--pillow-scale) * 103% / 100); } /* кадр 37: замах */
+  11% { visibility: visible; translate: calc((var(--pillow-x) + 8) * var(--pmu)) calc((var(--pillow-y) + -4) * var(--pmu)); scale: calc(var(--pillow-scale) * 94% / 100) calc(var(--pillow-scale) * 106% / 100); } /* кадр 38: поджались */
+  22% { visibility: visible; translate: calc((var(--pillow-x) + -70) * var(--pmu)) calc((var(--pillow-y) + -50) * var(--pmu)); rotate: calc((var(--pillow-rot) + -35) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 39 */
+  33% { visibility: visible; translate: calc((var(--pillow-x) + -140) * var(--pmu)) calc((var(--pillow-y) + -45) * var(--pmu)); rotate: calc((var(--pillow-rot) + -70) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 40 */
+  44% { visibility: visible; translate: calc((var(--pillow-x) + -210) * var(--pmu)) calc((var(--pillow-y) + 15) * var(--pmu)); rotate: calc((var(--pillow-rot) + -105) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 41 */
+  56% { visibility: visible; translate: calc((var(--pillow-x) + -280) * var(--pmu)) calc((var(--pillow-y) + 130) * var(--pmu)); rotate: calc((var(--pillow-rot) + -140) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 42 */
+  67% { visibility: visible; translate: calc((var(--pillow-x) + -350) * var(--pmu)) calc((var(--pillow-y) + 300) * var(--pmu)); rotate: calc((var(--pillow-rot) + -175) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 43 */
+  78% { visibility: visible; translate: calc((var(--pillow-x) + -420) * var(--pmu)) calc((var(--pillow-y) + 525) * var(--pmu)); rotate: calc((var(--pillow-rot) + -210) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 44 */
+  89% { visibility: visible; translate: calc((var(--pillow-x) + -490) * var(--pmu)) calc((var(--pillow-y) + 805) * var(--pmu)); rotate: calc((var(--pillow-rot) + -245) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 45 */
+  100% { visibility: hidden; } /* кадр 46 */
+}
+
+@keyframes pillows-off-2 {
+  0% { visibility: visible; translate: calc((var(--pillow-x) + -4) * var(--pmu)) calc((var(--pillow-y) + 2) * var(--pmu)); scale: calc(var(--pillow-scale) * 97% / 100) calc(var(--pillow-scale) * 103% / 100); } /* кадр 37: замах */
+  11% { visibility: visible; translate: calc((var(--pillow-x) + -8) * var(--pmu)) calc((var(--pillow-y) + 4) * var(--pmu)); scale: calc(var(--pillow-scale) * 94% / 100) calc(var(--pillow-scale) * 106% / 100); } /* кадр 38: поджались */
+  22% { visibility: visible; translate: calc((var(--pillow-x) + 70) * var(--pmu)) calc((var(--pillow-y) + -70) * var(--pmu)); rotate: calc((var(--pillow-rot) + 40) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 39 */
+  33% { visibility: visible; translate: calc((var(--pillow-x) + 140) * var(--pmu)) calc((var(--pillow-y) + -85) * var(--pmu)); rotate: calc((var(--pillow-rot) + 80) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 40 */
+  44% { visibility: visible; translate: calc((var(--pillow-x) + 210) * var(--pmu)) calc((var(--pillow-y) + -45) * var(--pmu)); rotate: calc((var(--pillow-rot) + 120) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 41 */
+  56% { visibility: visible; translate: calc((var(--pillow-x) + 280) * var(--pmu)) calc((var(--pillow-y) + 50) * var(--pmu)); rotate: calc((var(--pillow-rot) + 160) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 42 */
+  67% { visibility: visible; translate: calc((var(--pillow-x) + 350) * var(--pmu)) calc((var(--pillow-y) + 200) * var(--pmu)); rotate: calc((var(--pillow-rot) + 200) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 43 */
+  78% { visibility: visible; translate: calc((var(--pillow-x) + 420) * var(--pmu)) calc((var(--pillow-y) + 405) * var(--pmu)); rotate: calc((var(--pillow-rot) + 240) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 44 */
+  89% { visibility: visible; translate: calc((var(--pillow-x) + 490) * var(--pmu)) calc((var(--pillow-y) + 665) * var(--pmu)); rotate: calc((var(--pillow-rot) + 280) * 1deg); scale: calc(var(--pillow-scale) * 100% / 100); } /* кадр 45 */
+  100% { visibility: hidden; } /* кадр 46 */
+}
+
+@keyframes pillows-off-3 {
+  0% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -4) * var(--pmu)); scale: calc(var(--pillow-scale) * 97% / 100) calc(var(--pillow-scale) * 103% / 100); } /* кадр 37: замах */
+  11% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -8) * var(--pmu)); scale: calc(var(--pillow-scale) * 94% / 100) calc(var(--pillow-scale) * 106% / 100); } /* кадр 38: поджались */
+  22% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + -20) * var(--pmu)); rotate: calc((var(--pillow-rot) + 8) * 1deg); scale: calc(var(--pillow-scale) * 112% / 100); } /* кадр 39 */
+  33% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 20) * var(--pmu)); rotate: calc((var(--pillow-rot) + 16) * 1deg); scale: calc(var(--pillow-scale) * 124% / 100); } /* кадр 40 */
+  44% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 120) * var(--pmu)); rotate: calc((var(--pillow-rot) + 24) * 1deg); scale: calc(var(--pillow-scale) * 136% / 100); } /* кадр 41 */
+  56% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 280) * var(--pmu)); rotate: calc((var(--pillow-rot) + 32) * 1deg); scale: calc(var(--pillow-scale) * 148% / 100); } /* кадр 42 */
+  67% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 500) * var(--pmu)); rotate: calc((var(--pillow-rot) + 40) * 1deg); scale: calc(var(--pillow-scale) * 160% / 100); } /* кадр 43 */
+  78% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 780) * var(--pmu)); rotate: calc((var(--pillow-rot) + 48) * 1deg); scale: calc(var(--pillow-scale) * 172% / 100); } /* кадр 44 */
+  89% { visibility: visible; translate: calc(var(--pillow-x) * var(--pmu)) calc((var(--pillow-y) + 1120) * var(--pmu)); rotate: calc((var(--pillow-rot) + 56) * 1deg); scale: calc(var(--pillow-scale) * 184% / 100); } /* кадр 45 */
+  100% { visibility: hidden; } /* кадр 46 */
+}
+
+/* Без движения: подушка сразу на месте, тело — первый кадр полёта с подушками;
+   через 2 с после 3-го броска Облом снова чистый, разлёта нет. Столбцы горят без мигания */
+@media (prefers-reduced-motion: reduce) {
+  .pillows:has(#pillow-1:checked) .oblom__body {
+    background-image: none;
+  }
+
+  .pillows:has(#pillow-1:checked) .pillows__pillow--1,
+  .pillows:has(#pillow-2:checked) .pillows__pillow--2,
+  .pillows:has(#pillow-3:checked) .pillows__pillow--3 {
+    visibility: visible;
+  }
+
+  .pillows:has(#pillow-1:checked) .oblom__body::after {
+    visibility: visible;
+    background-image: url("../img/oblom-fly-p1.png");
+    background-size: 2400% 100%;
+    background-position: 0 0;
+  }
+
+  .pillows:has(#pillow-2:checked) .oblom__body::after {
+    background-image: url("../img/oblom-fly-p2.png");
+  }
+
+  .pillows:has(#pillow-3:checked) .oblom__body::after {
+    background-image: url("../img/oblom-fly-p3.png");
+  }
+
+  .pillows:has(#pillow-3:checked) .oblom__body {
+    animation: pillows-calm-body 1ms 2000ms forwards;
+  }
+
+  .pillows:has(#pillow-3:checked) .oblom__body::after,
+  .pillows:has(#pillow-3:checked) .pillows__pillow {
+    animation: pillows-layer-off 1ms 2000ms forwards;
+  }
+}
+
+@keyframes pillows-calm-body {
+  to { background-image: url("../img/oblom-fly-fast.png"); }
+}

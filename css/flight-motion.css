@@ -1,22 +1,114 @@
 /* Движение экрана полёта
 
    Линии скорости, Облом, след и искры — покадровые циклы спрайтов (--sprite-frames кадров
-   за --sprite-cycle), играют всегда. Анимация у всех общая и стартует одновременно:
+   за --sprite-cycle, 10 кадров в секунду), играют всегда и стартуют одновременно:
    след раздувается сразу после толчков Облома.
-   Двигается только background-position раз в кадр (12 раз в секунду), без layout.
+   Двигается только background-position раз в кадр, без layout.
    Уменьшенное движение (prefers-reduced-motion: reduce): анимации не включаются,
    каждый спрайт стоит на первом кадре — Облом со следом на фоне линий, сцена читается.
    Общий страховочный сброс — в reset.css */
 
 @media (prefers-reduced-motion: no-preference) {
-  .flight::before,
+  .flight__screen::before,
   .oblom__trail,
   .oblom__sparks,
   .oblom__body {
-    animation: sprite-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
+    animation: var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
   }
 }
 
+/* Полёт: Облом — покадрово, ровно 10 кадров в секунду (в такт спрайтам)
+
+   Почему прошлые версии дёргались:
+   — шаги шли неровно: то через кадр, то через два (ключи + округление до пикселя
+     давали разный интервал между сдвигами), и оси сдвигались в разные моменты;
+   — крен поворачивал пиксель-арт: при каждом новом градусе «лесенка» пикселей
+     перестраивалась целиком, и рисунок мерцал.
+
+   Как теперь:
+   — Один общий «часовой» --flight-phase идёт от 0 до 1 за 10 с ровными шагами:
+     steps(100) — это 10 кадров в секунду, все кадры одинаковой длины (100 мс), как у спрайтов.
+   — Положение считается из фазы формулой (синусоида через cos()), поэтому на каждом
+     кадре Облом сдвигается на чуть-чуть, плавно разгоняясь и тормозя, — без «то стоит,
+     то прыгает». Обе оси меняются в один и тот же кадр.
+   — Крен по курсу: Облом наклоняется туда, куда летит, сильнее всего на середине пути
+     (там скорость больше), и выравнивается в крайних точках — это sin() той же фазы.
+     Наклон меняется понемногу каждый кадр, не скачками по градусу.
+   — Камера (линии скорости) кренится в обратную сторону, на треть меньше Облома.
+   — След и искры идут по тем же часам, отставая на --trail-lag (1000 мс = 10 кадров):
+     Облом уже свернул, а пятно ещё доходит туда, где он был секунду назад, и догоняет.
+     Отставание кратно кадру, поэтому след шагает в тех же кадрах, что и тело.
+
+   Путь: из стороны в сторону ±--course-x-amp единиц за 10 с, вверх-вниз ±--course-y-amp
+   единиц дважды за это время (восьмёркой). Единица — клетка Облома / 8. */
+
+@property --flight-phase {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.flight {
+  /* 10 кадров в секунду × 10 с */
+  --flight-frames: 100;
+  --flight-cycle: 10000ms;
+
+  /* Размах пути, единиц: ±3 клетки вбок, ±2 клетки вверх-вниз */
+  --course-x-amp: 24;
+  --course-y-amp: 16;
+
+  /* Крен по курсу, градусов */
+  --bank-amp: 3deg;
+
+  /* Насколько след отстаёт от тела: 10 кадров */
+  --trail-lag: 1000ms;
+
+  /* Имя цикла спрайтов. Раунды «крикнуть» подменяют его на копию, чтобы все циклы
+     начались заново с кадра 1 в момент клика (shout-motion.css) */
+  --sprite-loop: sprite-frames;
+}
+
+/* Тело, след и искры двигаются каждый сам — так след может отставать */
+.oblom__body,
+.oblom__trail,
+.oblom__sparks {
+  translate:
+    calc(cos(var(--flight-phase) * 1turn) * var(--course-x-amp) * var(--unit) * -1)
+    calc(cos(var(--flight-phase) * 2turn) * var(--course-y-amp) * var(--unit) * -1);
+  rotate: calc(sin(var(--flight-phase) * 1turn) * var(--bank-amp));
+}
+
+.flight__screen::before {
+  rotate: calc(var(--lines-turn) - sin(var(--flight-phase) * 1turn) * var(--bank-amp) * 2 / 3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flight {
+    animation: flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite;
+  }
+
+  .oblom__trail,
+  .oblom__sparks {
+    animation:
+      var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
+      flight-phase var(--flight-cycle) var(--trail-lag) steps(var(--flight-frames), jump-end) infinite;
+  }
+}
+
+@keyframes flight-phase {
+  from { --flight-phase: 0; }
+  to { --flight-phase: 1; }
+}
+
 @keyframes sprite-frames {
+  to { background-position: 100% 0; }
+}
+
+/* Те же кадры под другими именами: смена имени перезапускает цикл (нечётный / чётный раунд) */
+@keyframes sprite-frames-odd {
+  to { background-position: 100% 0; }
+}
+
+@keyframes sprite-frames-even {
   to { background-position: 100% 0; }
 }

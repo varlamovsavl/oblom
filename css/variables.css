@@ -9,6 +9,10 @@
   --c-red: #f00;
   --c-black: #000;
 
+  /* Шрифт кнопок и баблов (в макете Inter) */
+  --font-shout: Inter, Arial, sans-serif;
+  --font-logo: "Oblom Sans Condensed", Arial, sans-serif;
+
   /* Кадр макета Figma для текущего брейкпоинта, px */
   --frame-width: 1280;
   --frame-height: 800;
@@ -17,9 +21,9 @@
      cqi считается от ближайшего контейнера — .poster */
   --px: min(100cqi / var(--frame-width), 100svh / var(--frame-height));
 
-  /* Спрайты Pixel Studio: 24 кадра в ряд, 12 кадров в секунду — цикл 2 секунды */
+  /* Спрайты Pixel Studio: 24 кадра в ряд, 10 кадров в секунду — цикл 2,4 секунды */
   --sprite-frames: 24;
-  --sprite-cycle: 2000ms;
+  --sprite-cycle: 2400ms;
 }
 
 /* Планшет: кадр макета 768 × 1024 */

@@ -1,0 +1,124 @@
+/* Подушки: экран полёта без баблов (тот же .flight — линии, Облом, след, искры), три броска подушками.
+
+   Числа — px макета (переводит --pmu, в масштабе Облома) или клетки спрайтов.
+   Подушки целиком в CSS: летят, прилипают и падают элементы .pillows__pillow (рисунок img/pillow.png).
+   Тело, след, искры и линии на ударах — спрайты Pixel Studio (pillows-motion.css).
+   Стыки и боксы — refs/handoff/pillows-joints.md */
+
+.pillows {
+  /* px макета в масштабе Облома: клетка Облома — 6 px макета */
+  --pmu: calc(var(--cell) / 6);
+
+  /* Пиксель рисунка тела: спрайт 33 клетки растянут на бокс 36 клеток (по высоте 58 на 63) */
+  --body-px-x: calc(var(--cell) * 36 / 33);
+  --body-px-y: calc(var(--cell) * 63 / 58);
+}
+
+/* Отдача от удара: сдвигает и сжимает Облома целиком — след, искры, тело с подушками */
+.oblom__recoil {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template: 100% / 100%;
+}
+
+/* Тело с подушками: спрайт 44 × 61 пикселя рисунка, угол на (−3, −2) от угла обычного бокса.
+   Рисуется слоем ::after (как уворот в раундах), обычный цикл на это время прячется */
+.pillows .oblom__body {
+  --dodge-width: round(44 * var(--body-px-x), 1px);
+  --dodge-height: round(61 * var(--body-px-y), 1px);
+  --dodge-left: round(-3 * var(--body-px-x), 1px);
+  --dodge-top: round(-2 * var(--body-px-y), 1px);
+}
+
+/* Подушка: рисунок 36 × 32, пиксель как у тела. Место — центр подушки от центра бокса тела (px макета),
+   наклон (целые градусы) и масштаб. По умолчанию — где висит после удара; полёт, удар, пружина
+   и разлёт — в pillows-motion.css (ключи считают от этих же переменных).
+   Над слоем тела (::after идёт после детей, поэтому z-index); друг на друга — по порядку бросков */
+.pillows__pillow {
+  --pillow-x: 0;
+  --pillow-y: 0;
+  --pillow-rot: 0;
+  --pillow-scale: 100;
+
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: round(36 * var(--body-px-x), 1px);
+  height: round(32 * var(--body-px-x), 1px);
+  margin: calc(-16 * var(--body-px-x)) 0 0 calc(-18 * var(--body-px-x));
+  background: url("../img/pillow.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  translate: calc(var(--pillow-x) * var(--pmu)) calc(var(--pillow-y) * var(--pmu));
+  rotate: calc(var(--pillow-rot) * 1deg);
+  scale: calc(var(--pillow-scale) * 1%);
+  visibility: hidden;
+}
+
+/* Где висят: внахлёст, почти целиком закрывают тело — торчат уши сверху и хвост снизу
+   (как на рисунке-референсе). Левая — слева-снизу, правая — справа-сверху, центральная — поверх обеих */
+.pillows__pillow--1 {
+  --pillow-x: -55;
+  --pillow-y: 35;
+  --pillow-rot: -14;
+}
+
+.pillows__pillow--2 {
+  --pillow-x: 60;
+  --pillow-y: -45;
+  --pillow-rot: 12;
+}
+
+.pillows__pillow--3 {
+  --pillow-x: 0;
+  --pillow-y: 55;
+  --pillow-rot: -3;
+  --pillow-scale: 108;
+}
+
+/* Столбцы: экран на три части во всю высоту, поверх линий и Облома.
+   Порядок бросков — левый, правый, центр */
+.pillows__aims {
+  position: relative; /* над Обломом: его слои позиционированы */
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template: 100% / repeat(3, 1fr);
+}
+
+.pillows__aim {
+  grid-row: 1;
+  background: rgb(255 0 0 / 30%);
+  cursor: pointer;
+  visibility: hidden; /* пока не горит — нажать нельзя */
+}
+
+.pillows__aim--1 { grid-column: 1; }
+.pillows__aim--2 { grid-column: 3; }
+.pillows__aim--3 { grid-column: 2; }
+
+.pillows__aim:has(:focus-visible) {
+  outline: calc(6 * var(--px)) solid var(--c-red);
+  outline-offset: calc(-6 * var(--px));
+}
+
+/* Какой столбец горит (в обоих режимах движения): первый — сразу; следующий — через 0,8 с после клика;
+   нажатый гаснет в тот же кадр */
+.pillows__aim--1 {
+  visibility: visible;
+}
+
+.pillows:has(#pillow-1:checked) .pillows__aim--2,
+.pillows:has(#pillow-2:checked) .pillows__aim--3 {
+  animation: pillows-aim-show 1ms 800ms forwards;
+}
+
+.pillows:has(#pillow-1:checked) .pillows__aim--1,
+.pillows:has(#pillow-2:checked) .pillows__aim--2,
+.pillows:has(#pillow-3:checked) .pillows__aim--3 {
+  visibility: hidden;
+  animation: none;
+}
+
+@keyframes pillows-aim-show {
+  to { visibility: visible; }
+}

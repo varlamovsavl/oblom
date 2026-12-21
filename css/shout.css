@@ -1,0 +1,144 @@
+/* Раунды «крикнуть» на экране полёта: кнопка → бабл → Облом уворачивается (5 раз).
+
+   Позиции — px макета от центра экрана (ТЗ по прототипу Oblom-v9), вид кнопки и бабла — Figma.
+   Ступенчатые плашки — крест из двух прямоугольников-градиентов, как у всех плашек плаката.
+   Состояния и движение — в shout-motion.css. */
+
+/* Призыв над Обломом (Figma «Frame 427319368»): жёлтая плашка закрывает линии под текстом.
+   Макет 1500 × 880 — снимок страницы в этом окне, 1 px кадра там = 1,1: 43 → 39, 620 × 52 → 564 × 47, верх 57 → 52 */
+.flight__hint {
+  --hint-zoom: 100;
+  --hint-px: calc(var(--px) * var(--hint-zoom) / 100);
+
+  grid-area: 1 / 1;
+  place-self: start center;
+  margin-top: calc(52 * var(--px));
+  padding-inline: calc(11 * var(--hint-px));
+  background: var(--c-yellow);
+  color: var(--c-black);
+  font: 400 calc(39 * var(--hint-px)) / calc(47 * var(--hint-px)) var(--font-shout);
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+
+/* Телефон: в одну строку, мельче — иначе не влезает в экран */
+@media (width < 768px) {
+  .flight__hint {
+    --hint-zoom: 52;
+  }
+}
+
+/* Раунд: кнопка и её бабл в одной ячейке по центру экрана; место каждому задаёт translate от центра */
+.shout {
+  /* Кнопка и бабл крупнее макета Figma, в процентах; размеры внутри пишем в --shout-px */
+  --shout-zoom: 120;
+  --shout-px: calc(var(--px) * var(--shout-zoom) / 100);
+  --bubble-zoom: var(--shout-zoom);
+
+  display: grid;
+  grid-area: 1 / 1;
+  place-self: center;
+  place-items: center;
+}
+
+/* Центр кнопки от центра экрана; бабл стартует отсюда же. Кнопки — вокруг Облома, каждый раз с новой стороны */
+.shout--1 { --shout-x: -400; --shout-y: 230; }
+.shout--2 { --shout-x: 425; --shout-y: -185; }
+.shout--3 { --shout-x: 330; --shout-y: 265; }
+.shout--4 { --shout-x: -430; --shout-y: -170; }
+.shout--5 { --shout-x: 415; --shout-y: 45; }
+
+/* Узкий экран: сбоку от Облома места нет, пятая кнопка — под ним */
+@media (width < 1024px) {
+  .shout--5 { --shout-y: 200; }
+}
+
+/* То же место на экране; на узком экране кнопка не уходит за край (160 — половина кнопки с запасом) */
+.shout {
+  --shout-edge: max(0px, 50cqi - 160 * var(--shout-px));
+  --shout-left: clamp(-1 * var(--shout-edge), var(--shout-x) * var(--px), var(--shout-edge));
+  --shout-top: calc(var(--shout-y) * var(--px));
+}
+
+.shout__button,
+.shout__bubble {
+  grid-area: 1 / 1;
+  translate: var(--shout-left) var(--shout-top);
+}
+
+.shout__bubble {
+  visibility: hidden; /* показывает shout-motion.css на время раунда */
+}
+
+/* Кнопка (Figma «Frame 427319367»): ступенчатый «крест», ступенька 11 × 7.
+   Чёрный контур 251 × 70, внутри жёлтое поле 239 × 58 — рамка 6 */
+.shout__button {
+  --notch-x: 11;
+  --notch-y: 7;
+
+  display: grid;
+  place-items: center;
+  width: calc(251 * var(--shout-px));
+  height: calc(70 * var(--shout-px));
+  background:
+    linear-gradient(var(--c-yellow) 0 0) center / calc((239 - 2 * var(--notch-x)) * var(--shout-px)) calc(58 * var(--shout-px)),
+    linear-gradient(var(--c-yellow) 0 0) center / calc(239 * var(--shout-px)) calc((58 - 2 * var(--notch-y)) * var(--shout-px)),
+    linear-gradient(var(--c-black) 0 0) center / calc((251 - 2 * var(--notch-x)) * var(--shout-px)) calc(70 * var(--shout-px)),
+    linear-gradient(var(--c-black) 0 0) center / calc(251 * var(--shout-px)) calc((70 - 2 * var(--notch-y)) * var(--shout-px));
+  background-repeat: no-repeat;
+  cursor: pointer;
+  visibility: hidden; /* показывает shout-motion.css: первая кнопка сразу, остальные в конце раунда */
+}
+
+/* «крикнуть»: Inter Medium 43, по центру; в макете строка на 2 выше центра (отступы 1 / 5) */
+.shout__label {
+  margin-bottom: calc(4 * var(--shout-px));
+  color: var(--c-black);
+  font: 500 calc(43 * var(--shout-px)) / 1.2 var(--font-shout);
+  letter-spacing: -0.07em;
+}
+
+/* Фокус с клавиатуры: сама радиокнопка скрыта, рамку рисуем на кнопке */
+.shout:has(.shout__trigger:focus-visible) .shout__button {
+  outline: calc(6 * var(--px)) solid var(--c-red);
+  outline-offset: calc(4 * var(--px));
+}
+
+/* Спрайты уворота (Pixel Studio, 14 кадров, у петли 18): след, искры и тело рисуются слоем ::after своего слоя,
+   а цикл на это время прячется. Слой показывается только на кадрах уворота (shout-motion.css).
+   Линии скорости — артборд тот же, их спрайт просто подменяется на ::before экрана */
+.oblom__trail,
+.oblom__sparks,
+.oblom__body {
+  position: relative; /* для слоя уворота */
+}
+
+.oblom__trail::after,
+.oblom__sparks::after,
+.oblom__body::after {
+  content: "";
+  position: absolute;
+  inset: var(--dodge-top, 0) auto auto var(--dodge-left, 0);
+  width: var(--dodge-width, 100%);
+  height: var(--dodge-height, 100%);
+  background-size: calc(var(--dodge-frames) * 100%) 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  visibility: hidden;
+}
+
+/* След и искры уворота: бокс 858 × 754 единицы, угол на (−279, −117) от угла Облома.
+   Слой цикла сам стоит на (--trail-left, --trail-top) от угла Облома — сдвиг считаем от него.
+   Тело уворота — бокс как у Облома, без смещений (значения по умолчанию выше) */
+.oblom__trail,
+.oblom__sparks {
+  --dodge-trail-width: 858;
+  --dodge-trail-height: 754;
+  --dodge-trail-left: -279;
+  --dodge-trail-top: -117;
+
+  --dodge-width: calc(var(--dodge-trail-width) * var(--unit));
+  --dodge-height: calc(var(--dodge-trail-height) * var(--unit));
+  --dodge-left: calc((var(--dodge-trail-left) - var(--trail-left)) * var(--unit));
+  --dodge-top: calc((var(--dodge-trail-top) - var(--trail-top)) * var(--unit));
+}
