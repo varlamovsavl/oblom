@@ -271,11 +271,11 @@
 
 /* Скрыть цикл, пока играет спрайт уворота (две копии — для перезапуска в соседних раундах) */
 @keyframes layer-hide-odd {
-  from, to { background-image: none; }
+  from, to { --sheet: none; }
 }
 
 @keyframes layer-hide-even {
-  from, to { background-image: none; }
+  from, to { --sheet: none; }
 }
 
 /* Пути баблов: до кадра 9 — у кнопки (--shout-left, --shout-top), дальше px макета от центра экрана */
@@ -421,23 +421,23 @@
 }
 
 @keyframes dodge-lines-low-left {
-  from { background-image: url("../img/oblom-lines-dodge-low-left.png"); background-size: 1400% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-dodge-low-left.png"); background-size: 1400% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-dodge-low-left.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-dodge-low-left.png"); background-size: 1400% 100%; background-position: 100% 0; }
 }
 
 @keyframes dodge-trail-low-left {
-  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-low-left.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-low-left.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-dodge-low-left.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-dodge-low-left.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-sparks-low-left {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-low-left.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-low-left.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-low-left.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-low-left.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-body-low-left {
-  from { visibility: visible; background-image: url("../img/oblom-dodge-low-left.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-dodge-low-left.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-dodge-low-left.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-dodge-low-left.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-shift-high-left {
@@ -477,23 +477,23 @@
 }
 
 @keyframes dodge-lines-high-left {
-  from { background-image: url("../img/oblom-lines-dodge-high-left.png"); background-size: 1400% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-dodge-high-left.png"); background-size: 1400% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-dodge-high-left.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-dodge-high-left.png"); background-size: 1400% 100%; background-position: 100% 0; }
 }
 
 @keyframes dodge-trail-high-left {
-  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-left.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-left.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-dodge-high-left.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-dodge-high-left.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-sparks-high-left {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-left.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-left.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-high-left.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-high-left.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-body-high-left {
-  from { visibility: visible; background-image: url("../img/oblom-dodge-high-left.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-dodge-high-left.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-dodge-high-left.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-dodge-high-left.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-shift-high-right {
@@ -533,23 +533,23 @@
 }
 
 @keyframes dodge-lines-high-right {
-  from { background-image: url("../img/oblom-lines-dodge-high-right.png"); background-size: 1400% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-dodge-high-right.png"); background-size: 1400% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-dodge-high-right.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-dodge-high-right.png"); background-size: 1400% 100%; background-position: 100% 0; }
 }
 
 @keyframes dodge-trail-high-right {
-  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-right.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-high-right.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-dodge-high-right.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-dodge-high-right.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-sparks-high-right {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-right.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-high-right.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-high-right.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-high-right.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-body-high-right {
-  from { visibility: visible; background-image: url("../img/oblom-dodge-high-right.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-dodge-high-right.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-dodge-high-right.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-dodge-high-right.png"); background-position: 100% 0; }
 }
 
 /* Змейка: влево, над баблом вправо и обратно. Путь — тот же, что в motion/oblom-tricks.mjs */
@@ -572,23 +572,23 @@
 }
 
 @keyframes dodge-lines-snake {
-  from { background-image: url("../img/oblom-lines-dodge-snake.png"); background-size: 1400% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-dodge-snake.png"); background-size: 1400% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-dodge-snake.png"); background-size: 1400% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-dodge-snake.png"); background-size: 1400% 100%; background-position: 100% 0; }
 }
 
 @keyframes dodge-trail-snake {
-  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-snake.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-snake.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-dodge-snake.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-dodge-snake.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-sparks-snake {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-snake.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-snake.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-snake.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-snake.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-body-snake {
-  from { visibility: visible; background-image: url("../img/oblom-dodge-snake.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-dodge-snake.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-dodge-snake.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-dodge-snake.png"); background-position: 100% 0; }
 }
 
 /* Мёртвая петля: вниз, влево, вверх ногами, вправо и домой. Путь — тот же, что в motion/oblom-tricks.mjs */
@@ -615,21 +615,21 @@
 }
 
 @keyframes dodge-lines-loop {
-  from { background-image: url("../img/oblom-lines-dodge-loop.png"); background-size: 1800% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-dodge-loop.png"); background-size: 1800% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-dodge-loop.png"); background-size: 1800% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-dodge-loop.png"); background-size: 1800% 100%; background-position: 100% 0; }
 }
 
 @keyframes dodge-trail-loop {
-  from { visibility: visible; background-image: url("../img/oblom-trail-dodge-loop.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-dodge-loop.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-dodge-loop.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-dodge-loop.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-sparks-loop {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-dodge-loop.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-dodge-loop.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-loop.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-dodge-loop.png"); background-position: 100% 0; }
 }
 
 @keyframes dodge-body-loop {
-  from { visibility: visible; background-image: url("../img/oblom-dodge-loop.png"); background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-dodge-loop.png"); background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-dodge-loop.png"); background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-dodge-loop.png"); background-position: 100% 0; }
 }

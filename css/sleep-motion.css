@@ -431,24 +431,24 @@
 
 /* Циклы после просыпания: свой спрайт внутри обёртки */
 @keyframes oblom-shake {
-  from { background-image: url("../img/oblom-shake.png"); background-position: 0 0; }
-  to { background-image: url("../img/oblom-shake.png"); background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-shake.png"); background-position: 0 0; }
+  to { --sheet: url("../img/oblom-shake.png"); background-position: 100% 0; }
 }
 
 @keyframes oblom-bang {
-  from { background-image: url("../img/oblom-bang.png"); background-position: 0 0; }
-  to { background-image: url("../img/oblom-bang.png"); background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-bang.png"); background-position: 0 0; }
+  to { --sheet: url("../img/oblom-bang.png"); background-position: 100% 0; }
 }
 
 /* У цикла вспышки 24 кадра, у появления — 9: размер полосы кадров тоже свой */
 @keyframes flash-loop {
   from {
-    background-image: var(--flash-loop-image);
+    --sheet: var(--flash-loop-image);
     background-size: calc(var(--sprite-frames) * 100%) 100%;
     background-position: 0 0;
   }
   to {
-    background-image: var(--flash-loop-image);
+    --sheet: var(--flash-loop-image);
     background-size: calc(var(--sprite-frames) * 100%) 100%;
     background-position: 100% 0;
   }

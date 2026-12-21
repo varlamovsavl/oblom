@@ -265,175 +265,175 @@
 
 /* Обычный цикл слоя спрятан, пока играет слой подушек */
 @keyframes pillows-hide {
-  from, to { background-image: none; }
+  from, to { --sheet: none; }
 }
 
 /* Слои подушек выключены (кадр 45) */
 @keyframes pillows-layer-off {
-  to { visibility: hidden; background-image: none; }
+  to { visibility: hidden; --sheet: none; }
 }
 
 /* Кадр 45: обычные лупы с m01 */
 @keyframes pillows-body-end {
-  from { background-image: url("../img/oblom-fly-fast.png"); background-position: 0 0; }
-  to { background-image: url("../img/oblom-fly-fast.png"); background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-fly-fast.png"); background-position: 0 0; }
+  to { --sheet: url("../img/oblom-fly-fast.png"); background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-end {
-  from { background-image: url("../img/oblom-trail.png"); background-position: 0 0; }
-  to { background-image: url("../img/oblom-trail.png"); background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-trail.png"); background-position: 0 0; }
+  to { --sheet: url("../img/oblom-trail.png"); background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-end {
-  from { background-image: url("../img/oblom-trail-sparks.png"); background-position: 0 0; }
-  to { background-image: url("../img/oblom-trail-sparks.png"); background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-trail-sparks.png"); background-position: 0 0; }
+  to { --sheet: url("../img/oblom-trail-sparks.png"); background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-end {
-  from { background-image: url("../img/oblom-lines.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 /* Спрайты бросков */
 @keyframes pillows-body-hit-1 {
-  from { visibility: visible; background-image: url("../img/oblom-hit-1.png"); background-size: 1300% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-hit-1.png"); background-size: 1300% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-hit-1.png"); background-size: 1300% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-hit-1.png"); background-size: 1300% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-body-fly-1 {
-  from { visibility: visible; background-image: url("../img/oblom-fly-p1.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-fly-p1.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-fly-p1.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-fly-p1.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-hit-1 {
-  from { visibility: visible; background-image: url("../img/oblom-trail-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-slow-1 {
-  from { visibility: visible; background-image: url("../img/oblom-trail-slow-1.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-slow-1.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-slow-1.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-slow-1.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-hit-1 {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-slow-1 {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-slow-1.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-slow-1.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-slow-1.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-slow-1.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-hit-1 {
-  from { background-image: url("../img/oblom-lines-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-hit-1.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-hit-1.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-slow-1 {
-  from { background-image: url("../img/oblom-lines-slow-1.png"); background-size: 2700% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-slow-1.png"); background-size: 2700% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-slow-1.png"); background-size: 2700% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-slow-1.png"); background-size: 2700% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-body-hit-2 {
-  from { visibility: visible; background-image: url("../img/oblom-hit-2.png"); background-size: 1300% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-hit-2.png"); background-size: 1300% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-hit-2.png"); background-size: 1300% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-hit-2.png"); background-size: 1300% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-body-fly-2 {
-  from { visibility: visible; background-image: url("../img/oblom-fly-p2.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-fly-p2.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-fly-p2.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-fly-p2.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-hit-2 {
-  from { visibility: visible; background-image: url("../img/oblom-trail-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-slow-2 {
-  from { visibility: visible; background-image: url("../img/oblom-trail-slow-2.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-slow-2.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-slow-2.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-slow-2.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-hit-2 {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-slow-2 {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-slow-2.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-slow-2.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-slow-2.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-slow-2.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-hit-2 {
-  from { background-image: url("../img/oblom-lines-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-hit-2.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-hit-2.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-slow-2 {
-  from { background-image: url("../img/oblom-lines-slow-2.png"); background-size: 3000% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-slow-2.png"); background-size: 3000% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-slow-2.png"); background-size: 3000% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-slow-2.png"); background-size: 3000% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-body-hit-3 {
-  from { visibility: visible; background-image: url("../img/oblom-hit-3.png"); background-size: 1300% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-hit-3.png"); background-size: 1300% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-hit-3.png"); background-size: 1300% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-hit-3.png"); background-size: 1300% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-body-fly-3 {
-  from { visibility: visible; background-image: url("../img/oblom-fly-p3.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-fly-p3.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-fly-p3.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-fly-p3.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-hit-3 {
-  from { visibility: visible; background-image: url("../img/oblom-trail-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-slow-3 {
-  from { visibility: visible; background-image: url("../img/oblom-trail-slow-3.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-slow-3.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-slow-3.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-slow-3.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-hit-3 {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-slow-3 {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-slow-3.png"); background-size: 2400% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-slow-3.png"); background-size: 2400% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-slow-3.png"); background-size: 2400% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-slow-3.png"); background-size: 2400% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-hit-3 {
-  from { background-image: url("../img/oblom-lines-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-hit-3.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-hit-3.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-slow-3 {
-  from { background-image: url("../img/oblom-lines-slow-3.png"); background-size: 3400% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-slow-3.png"); background-size: 3400% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-slow-3.png"); background-size: 3400% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-slow-3.png"); background-size: 3400% 100%; background-position: 100% 0; }
 }
 
 /* Стряхивание */
 @keyframes pillows-body-shake-off {
-  from { visibility: visible; background-image: url("../img/oblom-shake-off.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-shake-off.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-shake-off.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-shake-off.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-trail-unslow {
-  from { visibility: visible; background-image: url("../img/oblom-trail-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-trail-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-trail-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-trail-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-sparks-unslow {
-  from { visibility: visible; background-image: url("../img/oblom-sparks-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { visibility: visible; background-image: url("../img/oblom-sparks-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { visibility: visible; --sheet: url("../img/oblom-sparks-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { visibility: visible; --sheet: url("../img/oblom-sparks-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 @keyframes pillows-lines-unslow {
-  from { background-image: url("../img/oblom-lines-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
-  to { background-image: url("../img/oblom-lines-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
+  from { --sheet: url("../img/oblom-lines-unslow.png"); background-size: 800% 100%; background-position: 0 0; }
+  to { --sheet: url("../img/oblom-lines-unslow.png"); background-size: 800% 100%; background-position: 100% 0; }
 }
 
 /* Тряска экрана, кадры 5–7 (px макета): боковые — по x по ходу подушки, центральная — по y вверх */
@@ -637,7 +637,7 @@
    через 2 с после 3-го броска Облом снова чистый, разлёта нет. Столбцы горят без мигания */
 @media (prefers-reduced-motion: reduce) {
   .pillows:has(#pillow-1:checked) .oblom__body {
-    background-image: none;
+    --sheet: none;
   }
 
   .pillows:has(#pillow-1:checked) .pillows__pillow--1,
@@ -648,17 +648,17 @@
 
   .pillows:has(#pillow-1:checked) .oblom__body::after {
     visibility: visible;
-    background-image: url("../img/oblom-fly-p1.png");
+    --sheet: url("../img/oblom-fly-p1.png");
     background-size: 2400% 100%;
     background-position: 0 0;
   }
 
   .pillows:has(#pillow-2:checked) .oblom__body::after {
-    background-image: url("../img/oblom-fly-p2.png");
+    --sheet: url("../img/oblom-fly-p2.png");
   }
 
   .pillows:has(#pillow-3:checked) .oblom__body::after {
-    background-image: url("../img/oblom-fly-p3.png");
+    --sheet: url("../img/oblom-fly-p3.png");
   }
 
   .pillows:has(#pillow-3:checked) .oblom__body {
@@ -672,5 +672,5 @@
 }
 
 @keyframes pillows-calm-body {
-  to { background-image: url("../img/oblom-fly-fast.png"); }
+  to { --sheet: url("../img/oblom-fly-fast.png"); }
 }

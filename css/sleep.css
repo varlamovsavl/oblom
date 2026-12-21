@@ -195,7 +195,9 @@
 }
 
 .sleep__oblom-awake-sprite {
-  background-image: url("../img/oblom-wake.png");
+  --sheet: url("../img/oblom-wake.png");
+
+  background-image: var(--sheet);
 }
 
 /* «Zz…» над спящим Обломом и «!» на том же месте над проснувшимся — одна коробка */
@@ -215,7 +217,9 @@
 }
 
 .sleep__bang-sprite {
-  background-image: url("../img/oblom-zzz-bang.png");
+  --sheet: url("../img/oblom-zzz-bang.png");
+
+  background-image: var(--sheet);
 }
 
 /* Вспышка — начало интро: накрывает весь кадр поверх сцены.
@@ -237,7 +241,8 @@
   position: relative; /* слой поверх: трясущиеся Облом и «!» и кнопка-телефон тоже «подняты» (transform, relative),
                          обычный слой они перекрыли бы; вспышка последняя в разметке — так она над всеми */
 
-  background-image: var(--flash-in-image);
+  --sheet: var(--flash-in-image);
+  background-image: var(--sheet);
   background-position: 100% 0;
   visibility: hidden;
 }

@@ -44,12 +44,14 @@
 
 /* Линии скорости — декор: центр круга в центре экрана, лишнее обрезает экран */
 .flight__screen::before {
+  --sheet: url("../img/oblom-lines.png");
+
   content: "";
   grid-area: 1 / 1;
   place-self: center;
   width: calc(var(--lines-cols) * var(--lines-cell));
   height: calc(var(--lines-rows) * var(--lines-cell));
-  background: url("../img/oblom-lines.png") 0 0 / calc(var(--sprite-frames) * 100%) 100% no-repeat;
+  background: var(--sheet) 0 0 / calc(var(--sprite-frames) * 100%) 100% no-repeat;
   rotate: var(--lines-turn);
   image-rendering: pixelated;
 }
@@ -145,6 +147,7 @@
 .oblom__sparks,
 .oblom__body {
   grid-area: 1 / 1;
+  background-image: var(--sheet);
   background-size: calc(var(--sprite-frames) * 100%) 100%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
@@ -160,13 +163,13 @@
 }
 
 .oblom__trail {
-  background-image: url("../img/oblom-trail.png");
+  --sheet: url("../img/oblom-trail.png");
 }
 
 .oblom__sparks {
-  background-image: url("../img/oblom-trail-sparks.png");
+  --sheet: url("../img/oblom-trail-sparks.png");
 }
 
 .oblom__body {
-  background-image: url("../img/oblom-fly-fast.png");
+  --sheet: url("../img/oblom-fly-fast.png");
 }

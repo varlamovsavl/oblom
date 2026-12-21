@@ -121,6 +121,7 @@
   inset: var(--dodge-top, 0) auto auto var(--dodge-left, 0);
   width: var(--dodge-width, 100%);
   height: var(--dodge-height, 100%);
+  background-image: var(--sheet); /* пусто, пока не играет уворот или попадание */
   background-size: calc(var(--dodge-frames) * 100%) 100%;
   background-repeat: no-repeat;
   image-rendering: pixelated;
