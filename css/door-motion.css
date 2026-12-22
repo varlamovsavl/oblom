@@ -1,28 +1,15 @@
-/* Отлёт к двери и удар, svh от появления экрана подушек:
+/* отлёт к двери и удар */
 
-   100–280    экран подушек стоит на месте, можно бросать
-   280–400    отлетаем: Облом уменьшается и злится, фон краснеет, след желтеет,
-              с середины пути вылетаем спиной через дверь
-   385        дверь сама закрывается; под курсором приоткрывается
-   470        начинается сцена: дальше она доигрывает сама (или клик по двери)
-
-   Сцена — 72 кадра по 50 мс, мс:
-   0–1000     дверь выбита, бьётся о стену
-   700–1500   камера падает за Обломом, дверь уезжает вверх (Облом и коробка — в box-motion.css)
-
-   Листаем вверх — сцена быстро отматывается, дверь распахивается, летим обратно.
-   Без движения дверь — отдельный экран под подушками */
-
-/* Насколько отлетели: 0 — у Облома, 100 — за дверью. --depart — снимок, 20 раз в секунду */
+/* как далеко улетели */
 @property --live-depart { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --depart { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* Дверь: почти на месте → закрывается сама → закрылась */
+/* состояние двери */
 @property --door-here { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --door-auto { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --door-closed { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
-/* Сцена: началась, часы, кадр. Кадр отдельно: пока часы идут, Chrome не видит их в @container */
+/* время сцены. кадр отдельно, иначе chrome его не видит */
 @property --scene-on { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --scene-clock { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --scene { syntax: "<integer>"; inherits: true; initial-value: 0; }
@@ -30,8 +17,8 @@
 @supports (view-timeline: --pillows block) {
   @media (prefers-reduced-motion: no-preference) {
     .pillows__view {
-      --depart-turn: clamp(0%, (var(--depart) - 4) * 5% / 2, 100%); /* насколько покраснел фон */
-      --door-zoom: calc(60 / max(var(--depart) - 40, 5)); /* пока не вылетели, дверь огромная — за краями экрана */
+      --depart-turn: clamp(0%, (var(--depart) - 4) * 5% / 2, 100%); /* фон краснеет */
+      --door-zoom: calc(60 / max(var(--depart) - 40, 5)); /* сначала дверь за краями экрана */
 
       position: sticky;
       top: 0;
@@ -43,30 +30,32 @@
       transition: var(--door-clock, --door-auto 0s);
     }
 
-    .pillows__view > * {
+    .pillows__view > *,
+    .ending > * {
       grid-area: 1 / 1;
     }
 
-    /* ---- Снимок скролла, как в arrive-motion.css ---- */
+    /* обновляем 20 раз в секунду */
     .pillows .flight__camera {
       --depart: var(--live-depart);
+      --shutter: inherit;
 
       transition: none;
     }
 
     @container style(--shutter: 0) {
       .pillows .flight__camera {
-        transition: --depart 0s 1000s;
+        transition: --depart 0s 60ms;
       }
     }
 
     @container style(--shutter: 1) {
-      .pillows__view {
-        transition: --depart 0s 1000s, var(--door-clock, --door-auto 0s);
+      .pillows .pillows__view {
+        transition: --depart 0s 60ms, var(--door-clock, --door-auto 0s);
       }
     }
 
-    /* ---- Отлёт: 8 поз, 1–4 хмурится, 5–8 злится ---- */
+    /* облом хмурится, потом злится */
     .pillows .flight__oblom {
       --pose: round(up, var(--depart) * 8 / 100, 1);
       --pose-drawn: calc(100 / (1 + (var(--pose) - 1 / 2) * var(--depart-far) / 800));
@@ -86,7 +75,7 @@
     }
 
     @container not style(--depart: 0) {
-      /* Облома видно только в проёме; 1px — чтобы не было щелей у рамы */
+      /* облома видно только в проёме, 1px — от щелей */
       .pillows .flight__screen {
         background: color-mix(in srgb, var(--c-red) var(--depart-turn), var(--c-yellow));
         clip-path: inset(
@@ -105,7 +94,7 @@
         clip-path: inset(50%);
       }
 
-      /* Красный след на красном не виден: тает и проявляется жёлтым */
+      /* след желтеет, на красном его не видно */
       .pillows .oblom__trail {
         --turn: clamp(0, (var(--depart) - 4) / 40, 1);
 
@@ -123,7 +112,7 @@
       }
     }
 
-    /* ---- Дверь ---- */
+    /* дверь */
     @container pillows style(--door-here: 1) {
       .pillows__view {
         --door-auto: 1;
@@ -132,7 +121,7 @@
       }
     }
 
-    /* Пока не полетели, двери нет — иначе она ловит нажатия по столбцам */
+    /* прячем, чтобы не мешала нажимать */
     .door {
       pointer-events: none;
       visibility: hidden;
@@ -180,39 +169,34 @@
       }
     }
 
-    /* ---- Сцена. Её анимации стоят на паузе и показывают момент --scene-time ---- */
-    .door,
-    .box,
-    .fired {
+    /* сцена доигрывает сама */
+    .ending {
+      display: grid; /* с contents ломается safari */
+      grid-template: 100% / 100%;
+
       --scene-clock: 0;
       --scene: calc(var(--scene-clock));
-      --scene-time: calc(-50ms * var(--scene) - 1ms); /* 1 мс — чтобы не попасть на стык кадров */
+      --scene-time: calc(-50ms * var(--scene) - 1ms); /* чтобы не попасть между кадрами */
     }
 
-    /* Рывком ушли вверх — сцена не доматывается, а сразу сброшена */
-    .door,
-    .box,
-    .fired,
+    /* быстро ушли вверх — сбрасываем */
+    .ending,
     .pillows :is(.flight__screen, .flight__away) {
       transition: none;
     }
 
     @container style(--door-closed: 1) {
-      /* Назад — втрое быстрее, далёкий Облом появится, когда всё отмотается */
-      .door,
-      .box,
-      .fired {
+      /* назад мотаем быстрее */
+      .ending {
         transition: --scene-clock 1200ms linear;
       }
 
       .pillows :is(.flight__screen, .flight__away) {
-        transition: visibility 0s 1200ms;
+        transition: visibility 0s 1200ms, opacity 0s 1200ms;
       }
 
       @container pillows style(--scene-on: 1) {
-        .door,
-        .box,
-        .fired {
+        .ending {
           --scene-clock: 72;
 
           transition: --scene-clock 3600ms linear;
@@ -220,6 +204,7 @@
 
         .pillows :is(.flight__screen, .flight__away) {
           visibility: hidden;
+          opacity: 0; /* подушки тоже прячем */
           transition: none;
         }
       }
@@ -241,7 +226,7 @@
   }
 }
 
-/* ---- По скроллу ---- */
+/* по скроллу */
 @keyframes door-depart {
   0% { --live-depart: 0; }
   8% { --live-depart: 1; }
@@ -265,7 +250,7 @@
   to { --scene-on: 1; }
 }
 
-/* ---- В сцене ---- */
+/* сама сцена */
 @keyframes door-slam {
   from { --door-frame: 0; }
   to { --door-frame: 9; }

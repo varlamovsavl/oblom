@@ -1,7 +1,6 @@
-/* Цвета, шрифты и размеры, общие для всего плаката.
-   Все размеры — целые пиксели макета, на экран их переводит --px */
+/* цвета, шрифты и размеры */
 
-/* Картинка спрайта. Через переменную она меняется сразу, без размытия в Safari */
+/* картинка спрайта, через переменную не мылится в safari */
 @property --sheet { syntax: "*"; inherits: false; }
 
 :root {
@@ -12,22 +11,22 @@
   --font-shout: Inter, Arial, sans-serif;
   --font-logo: "Oblom Sans Condensed", Arial, sans-serif;
 
-  /* Размер макета: лежачий экран */
+  /* размер макета */
   --frame-width: 1280;
   --frame-height: 800;
 
-  /* Один пиксель макета на экране: макет вписан целиком */
+  /* пиксель макета */
   --px: min(100cqi / var(--frame-width), 100svh / var(--frame-height));
 
-  /* До чего округляем пиксель рисунка */
+  /* округление */
   --dot: 1px;
 
-  /* Спрайты: 24 кадра по 100 мс */
+  /* спрайты */
   --sprite-frames: 24;
   --sprite-cycle: 2400ms;
 }
 
-/* Планшет и любой стоячий экран */
+/* планшет */
 @media (orientation: portrait) {
   :root {
     --frame-width: 768;
@@ -35,7 +34,7 @@
   }
 }
 
-/* Телефон */
+/* телефон */
 @media (orientation: portrait) and (width < 768px) {
   :root {
     --frame-width: 320;
@@ -43,7 +42,7 @@
   }
 }
 
-/* На чётких экранах округляем точнее, чтобы рисунок не менял размер */
+/* для чётких экранов */
 @media (orientation: portrait) and (resolution >= 2x) {
   :root {
     --dot: calc(1px / 2);

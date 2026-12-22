@@ -1,8 +1,8 @@
-/* Дверь. Без движения сразу закрыта, с движением — door-motion.css */
+/* дверь */
 
 @property --door-frame { syntax: "<integer>"; inherits: false; initial-value: 0; }
 
-/* Пиксель двери и коробки */
+/* размер пикселя */
 .pillows__view {
   --door-cell-size: 6;
   --door-cell: round(var(--door-cell-size) * var(--px), var(--dot));
@@ -20,11 +20,11 @@
   overflow: clip;
 }
 
-/* Середина проёма — клетка 46 × 48 рисунка — стоит в центре экрана */
+/* проём по центру экрана */
 .door__panel {
   --door-sheet: url("../img/door-close.png?v=4");
   --door-frames: 18;
-  --door-frame: 13; /* 0 — распахнута, 13 — закрыта, 17 — приоткрыта */
+  --door-frame: 13; /* 0 — открыта, 13 — закрыта, 17 — приоткрыта */
 
   width: calc(104 * var(--door-cell));
   height: calc(106 * var(--door-cell));
@@ -45,7 +45,7 @@
   }
 }
 
-/* Нажали — распахнута. :where, чтобы не перебить движение */
+/* нажали — открылась */
 :where(.pillows:has(:target)) .door__panel {
   --door-sheet: url("../img/door-slam.png?v=2");
   --door-frames: 10;

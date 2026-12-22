@@ -1,22 +1,12 @@
-/* Облом вылетает, падает и становится коробкой, мс сцены (часы — в door-motion.css):
-
-   100–700      выбивает дверь головой и срывается вниз
-   700–2300     летит вниз, камера догоняет
-   2300–3600    удар об пол: расплющился и сложился в коробку
-   3600         готово (--boxed): коробка вздрагивает, под курсором приоткрывается
-
-   Клик по коробке, мс:
-   0–1000       крышку выбивает
-   500–1400     вылетает вспышка с надписью
-   1800–2400    проявляется подпись */
+/* облом падает и становится коробкой */
 
 /* 1 — коробку можно открыть */
 @property --boxed { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
-/* Насколько приоткрыта под курсором, 0–5 */
+/* приоткрывается под курсором */
 @property --box-peek { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
-/* Насколько Облом выше или ниже своего места, клетки */
+/* высота падения */
 @property --fall { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 @supports (view-timeline: --pillows block) {
@@ -34,7 +24,7 @@
       visibility: hidden;
     }
 
-    /* ---- Падение ---- */
+    /* падение */
     @container not style(--scene: 0) {
       .box__stage {
         animation:
@@ -49,7 +39,7 @@
           box-lines-below 1000ms steps(2) calc(700ms + var(--scene-time)) paused;
       }
 
-      /* Падение крутится всегда, остальное его закрывает в своё время */
+      /* крутится всё время, остальное ложится сверху */
       .pillows .box__oblom {
         translate: 0 calc(var(--fall) * var(--door-cell));
         animation:
@@ -62,7 +52,7 @@
     }
 
     @container style(--boxed: 1) {
-      /* ---- Коробка ---- */
+      /* коробка */
       .pillows .box__oblom {
         visibility: hidden;
         animation: none;
@@ -75,7 +65,7 @@
       }
 
       .box__lid {
-        transform-origin: 50% calc(620 * var(--door-cell) / 6); /* качается на полу */
+        transform-origin: 50% calc(620 * var(--door-cell) / 6); /* покачивается */
         animation:
           box-rattle 5000ms steps(2) 600ms infinite,
           box-nudge 5000ms step-end 600ms infinite;
@@ -91,7 +81,7 @@
         }
       }
 
-      /* ---- Открыли ---- */
+      /* открыли */
       .pillows .box__button:has(:checked) {
         --box-peek: 0;
 
@@ -140,7 +130,7 @@
   }
 }
 
-/* ---- Падение ---- */
+/* падение */
 @keyframes box-empty {
   from, to { visibility: hidden; }
 }
@@ -154,7 +144,7 @@
   to { --box-frame: 5; }
 }
 
-/* Штрихи — только ниже двери, сдвиги те же, что в door-leave */
+/* штрихи ниже двери */
 @keyframes box-lines-below {
   0% { clip-path: inset(calc(177 * var(--door-cell) - 4svh) 0 0); }
   10% { clip-path: inset(calc(177 * var(--door-cell) - 17svh) 0 0); }
@@ -167,7 +157,7 @@
   80%, 100% { clip-path: inset(calc(177 * var(--door-cell) - 156svh) 0 0); }
 }
 
-/* Кадр выше обычного: в нём длинный след */
+/* кадр выше из-за следа */
 @keyframes box-dive {
   from, to {
     --sheet: url("../img/oblom-dive.png?v=8");
@@ -206,7 +196,7 @@
   to { --box-frame: 13; }
 }
 
-/* Вылетел по дуге, падает с разгоном, камера догоняет. 1 % — 50 мс */
+/* траектория */
 @keyframes box-path {
   0% { animation-timing-function: step-end; --fall: 22; }
   1% { animation-timing-function: step-end; --fall: 20; }
@@ -238,7 +228,7 @@
   42%, 100% { --fall: 0; }
 }
 
-/* Экран вздрагивает: от падения и от крышки */
+/* тряска экрана */
 @keyframes box-shake {
   0% { translate: 0 calc(3 * var(--door-cell)); }
   25% { translate: 0 calc(-2 * var(--door-cell)); }
@@ -251,7 +241,7 @@
   50%, 100% { translate: 0 0; }
 }
 
-/* ---- Коробка: Облом бьётся внутри, сначала слабо, потом сильно ---- */
+/* облом бьётся внутри */
 @keyframes box-rattle {
   0% { rotate: -2deg; translate: calc(-1 * var(--door-cell)) 0; }
   2% { rotate: 2deg; translate: var(--door-cell) calc(-1 * var(--door-cell)); }
@@ -290,7 +280,7 @@
   to { visibility: hidden; }
 }
 
-/* ---- Вспышка ---- */
+/* вспышка */
 @keyframes fired-in {
   from { visibility: visible; background-position-x: 0; }
   to { visibility: visible; background-position-x: 100%; }
@@ -302,7 +292,7 @@
   to { background-position-x: 100%; }
 }
 
-/* Надпись растёт и дышит вместе со звездой */
+/* надпись растёт вместе со звездой */
 @keyframes fired-title-in {
   0% { visibility: hidden; scale: 0%; }
   11% { visibility: hidden; scale: 13%; }

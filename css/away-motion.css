@@ -1,36 +1,26 @@
-/* Отлёт и возвращение, svh от появления экрана полёта:
+/* облом отстаёт и догоняет */
 
-   160–280    экран криков стоит на месте
-   280–420    отлетаем: Облом отстаёт и хмурится, с краёв заезжают штрихи, кнопки уходят
-   420–510    летит вдали и злится
-   510–760    возвращается по дуге и плавно тормозит
-   680–750    сверху съезжает новый призыв
-   760        поверх встаёт экран подушек, картинка та же
-
-   Скролл и снимок — в arrive-motion.css.
-   Без движения подушки — просто следующий экран */
-
-/* Поза: 0 — обычный полёт, 1–16 — отстаёт и догоняет */
+/* поза */
 @property --live-lag { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --away-pose { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --live-lag-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
 @property --away-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
 
-/* Насколько отлетели и насколько нырнул Облом */
+/* как далеко улетели */
 @property --live-away { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --live-away-y { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --away-y { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* Призывы: 0 — первый на месте, 1 — ушёл, 2 — второй на месте */
+/* какой призыв на экране */
 @property --live-page { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --away-page { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* 1 — экран подушек на месте */
+/* 1 — подушки на месте */
 @property --pillows-here { syntax: "<integer>"; inherits: true; initial-value: 1; }
 
 @supports (view-timeline: --arrive block) {
   @media (prefers-reduced-motion: no-preference) {
-    /* ---- Призыв и кнопки уходят: верхние — вверх, нижние — вниз ---- */
+    /* призыв и кнопки уезжают */
     .arrive :is(.flight__hint, .shout--3) {
       translate: 0 calc(-100svh * var(--away-page));
     }
@@ -39,7 +29,7 @@
       translate: 0 calc(100svh * var(--away-page));
     }
 
-    /* На телефоне четвёртая кнопка сверху */
+    /* на телефоне четвёртая кнопка сверху */
     @media (orientation: portrait) and (width < 768px) {
       .arrive .shout--4 {
         translate: 0 calc(-100svh * var(--away-page));
@@ -48,13 +38,13 @@
 
     .arrive__hint {
       display: block;
-      opacity: clamp(0, (var(--away-page) - 1) * 100, 1); /* пока не поехал — его нет */
+      opacity: clamp(0, (var(--away-page) - 1) * 100, 1); /* пока спрятан */
       translate: 0 calc(-20svh * (2 - var(--away-page)));
     }
 
-    /* ---- Отлёт ---- */
+    /* отлёт */
     .flight__away {
-      animation: wind-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
+      animation: wind-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite var(--clocks);
     }
 
     @container arrive not style(--away: 0) {
@@ -77,10 +67,10 @@
       }
     }
 
-    /* ---- Бросили подушки и листаем вверх — они падают с Облома, вниз — возвращаются ---- */
+    /* листаем назад — подушки падают */
     @container style(--pillows-over: 0) {
       .arrive .pillows__pillow {
-        animation: var(--pillow-fall, none) steps(2) reverse both;
+        animation: var(--pillow-fall, none) 1ms steps(2) reverse both;
         animation-timeline: --arrive;
         animation-range: cover 700svh cover 760svh;
       }
@@ -90,19 +80,19 @@
       .poster:has(#pillow-3:checked) .arrive .pillows__pillow--3 { --pillow-fall: pillows-off-3; }
     }
 
-    /* ---- Экран подушек поверх экрана полёта ---- */
+    /* экран с подушками */
     .pillows {
       container-name: pillows;
       height: 520svh;
       margin-top: -100svh;
       view-timeline: --pillows block;
       animation:
-        flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite,
-        shutter 50ms step-end infinite,
-        pillows-here step-end both,
-        door-depart linear both,
-        door-here step-end both,
-        door-scene step-end both;
+        flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite var(--clocks),
+        shutter 50ms step-end infinite var(--clocks),
+        pillows-here 1ms step-end both,
+        door-depart 1ms linear both,
+        door-here 1ms step-end both,
+        door-scene 1ms step-end both;
       animation-timeline: auto, auto, --pillows, --pillows, --pillows, --pillows;
       animation-range:
         normal,
@@ -113,7 +103,7 @@
         cover 460svh cover 470svh;
     }
 
-    /* Ещё не на месте — не видно и не нажать */
+    /* пока не доехал, не нажимается */
     @container pillows style(--pillows-here: 0) {
       .pillows__view {
         opacity: 0;
@@ -130,7 +120,7 @@
       }
     }
 
-    /* На месте — плавно загорается первый столбец, из угла выезжает подушка */
+    /* доехал — можно бросать */
     @container pillows style(--pillows-here: 1) {
       .pillows:not(:has(.pillows__aim :checked)) {
         .pillows__aim--1 {
@@ -149,7 +139,7 @@
       }
     }
 
-    /* Стряхнул подушки — призыв пропадает, а после паузы возвращается */
+    /* призыв пропадает и возвращается */
     .pillows:has(#pillow-3:checked) .flight__hint,
     .poster:has(#pillow-3:checked) .arrive__hint {
       animation:
@@ -159,7 +149,7 @@
   }
 }
 
-/* ---- Отлёт ---- */
+/* отлёт */
 @keyframes away-camera {
   0% { --live-away: 0; }
   4% { --live-away: 4; }
@@ -199,7 +189,7 @@
   63%, 100% { --live-lag: 6; --live-lag-drawn: 59; }
 }
 
-/* ---- Возвращение: быстрее всего на трети пути, дальше всё медленнее ---- */
+/* возвращение */
 @keyframes away-return {
   0% { --live-away: 100; --live-away-y: 0; }
   4% { --live-away: 99; --live-away-y: 10; }
@@ -241,7 +231,7 @@
   89%, 100% { --live-lag: 0; --live-lag-drawn: 100; }
 }
 
-/* ---- Экран подушек ---- */
+/* появление подушек */
 @keyframes pillows-here {
   0% { --pillows-here: 0; }
   100% { --pillows-here: 1; }

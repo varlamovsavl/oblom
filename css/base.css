@@ -1,9 +1,9 @@
-/* Шрифты и основа страницы */
+/* шрифты и основа */
 
 @font-face {
   font-family: "Oblom Sans Condensed";
   src: url("../fonts/oblom-sans-condensed.woff2") format("woff2");
-  font-display: block; /* логотип не должен мелькнуть чужим шрифтом */
+  font-display: block; /* чтобы логотип не мигал чужим шрифтом */
 }
 
 @font-face {
@@ -13,7 +13,7 @@
   font-display: swap;
 }
 
-/* Ссылки долистывают плавно */
+/* плавный скролл */
 html {
   scroll-behavior: smooth;
 }
@@ -22,13 +22,13 @@ body {
   background: var(--c-yellow);
 }
 
-/* От ширины плаката считается --px */
+/* от ширины плаката считаются все размеры */
 .poster {
   container-type: inline-size;
   overflow-x: clip;
 }
 
-/* Не видно на экране, но читают скринридеры */
+/* только для скринридеров */
 .visually-hidden {
   position: absolute;
   width: 1px;

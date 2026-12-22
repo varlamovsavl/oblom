@@ -1,34 +1,23 @@
-/* Вылет из звезды: всё по скроллу, в обе стороны.
-   Сколько пролистали с момента, когда экран полёта показался снизу, svh:
+/* вылет из звезды, всё по скроллу */
 
-   2–14       Облом летит под звездой, она вздрагивает
-   14–32      выныривает из-под её нижнего края
-   32–84      поворачивает к нам
-   84–150     растёт, линии раскрываются вместе с ним
-   160        на месте: появляется призыв, за ним кнопка
-   280–760    отлёт и возвращение (away-motion.css)
-
-   Скролл ведёт переменные --live-*, а на экране — их снимок, 20 раз в секунду.
-   Без движения Облом и кнопка сразу на месте */
-
-/* Где Облом: сдвиг от центра, пиксели макета; остаток въезда экрана, svh; размер, % */
+/* где облом и какого он размера */
 @property --live-y { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --arrive-y { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --arrive-lift { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --live-size { syntax: "<number>"; inherits: true; initial-value: 100; }
 @property --arrive-size { syntax: "<number>"; inherits: true; initial-value: 100; }
 
-/* Поза: 1–12 — вылет, 0 — обычный полёт. *-drawn — какого размера она нарисована, % */
+/* поза */
 @property --live-pose { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --arrive-pose { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --live-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
 @property --arrive-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
 
-/* Размах восьмёрки, от 0 до 1 */
+/* покачивание */
 @property --live-sway { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --arrive-sway { syntax: "<number>"; inherits: true; initial-value: 1; }
 
-/* Линии: 0–8 — стадия поворота, 9 — обычные */
+/* линии */
 @property --live-wind { syntax: "<integer>"; inherits: true; initial-value: 9; }
 @property --arrive-wind { syntax: "<integer>"; inherits: true; initial-value: 9; }
 @property --live-wind-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
@@ -40,26 +29,26 @@
 
 @supports (view-timeline: --arrive block) {
   @media (prefers-reduced-motion: no-preference) {
-    /* ---- Что ведёт скролл ---- */
+    /* что двигает скролл */
     .arrive {
       height: 760svh;
       view-timeline: --arrive block;
       animation:
-        flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite,
-        shutter 50ms step-end infinite,
-        arrive-pose step-end both,
-        arrive-sway linear both,
-        arrive-landed step-end both,
-        arrive-wind step-end both,
-        arrive-grow linear both,
-        arrive-path linear both,
-        arrive-lift linear both,
-        away-camera linear both,
-        away-page linear both,
-        away-page-next linear forwards,
-        away-pose step-end both,
-        away-return linear forwards,
-        away-return-pose step-end forwards;
+        flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite var(--clocks),
+        shutter 50ms step-end infinite var(--clocks),
+        arrive-pose 1ms step-end both,
+        arrive-sway 1ms linear both,
+        arrive-landed 1ms step-end both,
+        arrive-wind 1ms step-end both,
+        arrive-grow 1ms linear both,
+        arrive-path 1ms linear both,
+        arrive-lift 1ms linear both,
+        away-camera 1ms linear both,
+        away-page 1ms linear both,
+        away-page-next 1ms linear forwards,
+        away-pose 1ms step-end both,
+        away-return 1ms linear forwards,
+        away-return-pose 1ms step-end forwards;
       animation-timeline:
         auto, auto,
         --arrive, --arrive, --arrive, --arrive, --arrive, --arrive, --arrive,
@@ -82,9 +71,7 @@
         cover 510svh cover 760svh;
     }
 
-    /* ---- Снимок скролла 20 раз в секунду ----
-       Затвор закрыт — камера держит последние значения, открыт — экран ждёт, пока камера замрёт.
-       «Держать» — это переход с огромной задержкой, transition: none его отменяет */
+    /* обновляем 20 раз в секунду, чтобы было похоже на покадровую анимацию */
     .arrive {
       --snapshot:
         --arrive-pose, --arrive-drawn, --arrive-sway, --arrive-landed, --arrive-wind, --arrive-wind-drawn,
@@ -106,24 +93,26 @@
       --away-drawn: var(--live-lag-drawn);
       --away-y: var(--live-away-y);
 
+      --shutter: inherit;
+
       transition: none;
     }
 
     @container style(--shutter: 0) {
       .arrive .flight__camera {
-        transition: 0s 1000s;
+        transition: 0s 60ms;
         transition-property: var(--snapshot);
       }
     }
 
     @container style(--shutter: 1) {
-      .arrive__view {
-        transition: 0s 1000s;
+      .arrive .arrive__view {
+        transition: 0s 60ms;
         transition-property: var(--snapshot);
       }
     }
 
-    /* ---- Облом и линии вокруг него ---- */
+    /* облом и линии */
     .arrive__view {
       --course-x-amp: calc(24 * var(--arrive-sway));
       --course-y-amp: calc(16 * var(--arrive-sway));
@@ -146,7 +135,6 @@
       scale: var(--far-size);
     }
 
-    /* Линии тянутся и за уворотом, и за нырком */
     .arrive .flight__screen::before {
       --lines-size: var(--far-size);
 
@@ -159,15 +147,15 @@
       background-position-y: calc(100% * var(--arrive-wind) / 8);
       translate: 0 calc(var(--arrive-y) * var(--move) - var(--arrive-lift) * 1svh);
       scale: calc(var(--arrive-size) / var(--arrive-wind-drawn));
-      animation: wind-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
+      animation: wind-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite var(--clocks);
     }
 
-    /* Фон прозрачный: под экраном видны нижние лучи звезды */
+    /* фон прозрачный, чтобы было видно звезду */
     .arrive .flight__screen {
       background: none;
     }
 
-    /* Пока вылетает — свои линии */
+    /* линии на время вылета */
     @container arrive not style(--arrive-wind: 9) {
       .arrive__wind {
         visibility: visible;
@@ -177,7 +165,7 @@
         visibility: hidden;
       }
 
-      /* Звезда ещё не закрыла сцену — Облома нет */
+      /* пока звезда не раскрылась, облома не видно */
       @container scene style(--covered: 0) {
         .arrive .flight__oblom,
         .arrive__wind {
@@ -186,7 +174,7 @@
       }
     }
 
-    /* ---- Долетел: призыв, через 400 мс — первая кнопка ---- */
+    /* долетел — показываем призыв и кнопку */
     @container arrive style(--arrive-landed: 1) {
       .flight__hint {
         animation: shout-appear 200ms step-end forwards;
@@ -219,7 +207,7 @@
   }
 }
 
-/* Вниз из-под звезды и обратно к середине */
+/* путь облома */
 @keyframes arrive-path {
   0%, 1% { --live-y: -16; }
   4% { --live-y: 6; }
@@ -237,7 +225,7 @@
   80%, 100% { --live-y: 0; }
 }
 
-/* Экран ещё едет снизу — держим Облома на месте */
+/* держим на месте, пока экран едет */
 @keyframes arrive-lift {
   0% { --arrive-lift: 100; }
   50%, 100% { --arrive-lift: 0; }

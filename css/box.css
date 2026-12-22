@@ -1,6 +1,4 @@
-/* Коробка, в которую превратился Облом, и последняя вспышка.
-   Сцена — 100 × 110 клеток двери, картинки Облома и коробки чуть больше неё.
-   Движение — в box-motion.css */
+/* коробка и последняя вспышка */
 
 @property --box-frame { syntax: "<integer>"; inherits: false; initial-value: 0; }
 
@@ -8,7 +6,7 @@
   position: relative;
 }
 
-/* Сюда долистывает клик по двери */
+/* сюда скроллит клик по двери */
 .box__stop {
   position: absolute;
   bottom: 0;
@@ -33,7 +31,7 @@
   grid-area: 1 / 1;
 }
 
-/* Спрайт, под ним — след, если есть */
+/* спрайты */
 .box__lines,
 .box__oblom,
 .box__lid {
@@ -73,7 +71,7 @@
   visibility: hidden;
 }
 
-/* Нажимается только сама коробка */
+/* нажимается только коробка */
 .box__button {
   display: grid;
   width: calc(60 * var(--door-cell));
@@ -93,7 +91,7 @@
   margin: calc(-380 * var(--door-cell) / 6) 0 0 calc(-135 * var(--door-cell) / 6);
 }
 
-/* Открыта */
+/* открыта */
 .box__button:has(:checked) {
   cursor: auto;
 
@@ -104,7 +102,7 @@
   }
 }
 
-/* ---- Вспышка «ты уволен» ---- */
+/* ты уволен */
 .fired {
   --cell: round(up, 12 * max(100cqi / 1280, 100svh / 800), 1px);
   --fired-in: url("../img/flash-fired-in.png");
@@ -145,10 +143,10 @@
   color: var(--c-black);
   font: calc(var(--title-size) * var(--cell) / 12) / 1 var(--font-logo);
   text-align: center;
-  transform: scale(100%, 62%); /* в макете буквы ниже, чем в шрифте */
+  transform: scale(100%, 62%); /* подгоняем буквы под макет */
 }
 
-/* Подпись авторов у нижнего края */
+/* авторы */
 .fired__credits {
   --credits-size: 20;
   --credits-bottom: 20;
@@ -161,7 +159,7 @@
   text-align: center;
 }
 
-/* Планшет: звезда вписана в ширину, лучи идут вверх и вниз */
+/* планшет */
 @media (orientation: portrait) {
   .fired {
     --cell: round(down, 100cqi / 90, var(--dot));
@@ -178,7 +176,7 @@
   }
 }
 
-/* Телефон: звезда выше, надпись в две строки */
+/* телефон */
 @media (orientation: portrait) and (width < 768px) {
   .fired {
     --fired-in: url("../img/flash-fired-tall-in.png?v=2");

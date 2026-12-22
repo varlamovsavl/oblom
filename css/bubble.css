@@ -1,11 +1,11 @@
-/* Бабл: чёрная ступенчатая плашка с жёлтым курсивом. Общий для снов и криков */
+/* бабл для снов и криков */
 
 .bubble {
-  --outline: 7; /* жёлтая обводка */
+  --outline: 7; /* обводка */
   --notch-x: 11; /* ступенька */
   --notch-y: 7;
 
-  /* Масштаб в процентах задаёт место, где бабл стоит */
+  /* размер бабла */
   --bubble-px: calc(var(--px) * var(--bubble-zoom, 100) / 100);
 
   display: grid;
@@ -14,7 +14,7 @@
   padding-inline: calc(16 * var(--bubble-px));
 }
 
-/* Плашка под текстом: чёрный крест на жёлтом кресте побольше */
+/* плашка под текстом */
 .bubble::before {
   --o: calc(2 * var(--outline) * var(--bubble-px));
   --nx: calc(2 * var(--notch-x) * var(--bubble-px));
@@ -30,7 +30,7 @@
     linear-gradient(var(--c-yellow) 0 0) center / calc(100% - var(--nx)) 100%,
     linear-gradient(var(--c-yellow) 0 0) center / 100% calc(100% - var(--ny));
   background-repeat: no-repeat;
-  transform-origin: 0 50%; /* разворачивается от левого края */
+  transform-origin: 0 50%; /* от левого края */
 }
 
 .bubble__text {
@@ -40,5 +40,5 @@
   font: 400 calc(43 * var(--bubble-px)) / 1.2 var(--font-shout);
   letter-spacing: -0.07em;
   white-space: pre;
-  transform: skewX(-10deg); /* курсив как в макете: наклонённый прямой */
+  transform: skewX(-10deg); /* курсив как в макете */
 }

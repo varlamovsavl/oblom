@@ -1,9 +1,9 @@
-/* Отлёт от Облома: тонкие штрихи по краям. Движение — в away-motion.css */
+/* штрихи по краям при отлёте */
 
-/* Насколько отлетели: 0 — рядом, 100 — дальше всего */
+/* 0 — рядом, 100 — далеко */
 @property --away { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* Перспектива: размер = 100 / расстояние. Штрихи ближе к нам, поэтому сжимаются быстрее Облома */
+/* перспектива */
 .flight {
   --away-far: 72;
   --away-near: 45;
@@ -12,10 +12,10 @@
 .pillows {
   --away-far: 60;
   --away-near: 38;
-  --depart-far: 150; /* отлёт к двери (door-motion.css) */
+  --depart-far: 150; /* отлёт к двери */
 }
 
-/* Нарисованы в 12 размерах, как линии скорости; ряд 6 — 100 % */
+/* штрихи */
 .flight__away {
   --away-size: calc((var(--away-near) + var(--away-far)) / (var(--away-near) + var(--away-far) * var(--away) / 100));
   --away-row: clamp(0, round(log(var(--away-size)) / log(22 / 25), 1) + 6, 11);

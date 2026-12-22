@@ -1,34 +1,41 @@
-/* Полёт: движение.
-   Рисунок меняется 10 раз в секунду, а сдвигается Облом 20 раз — так плавнее */
+/* движение в полёте */
 
-/* Часы полёта: от 0 до 1 за круг */
+/* время полёта */
 @property --flight-phase { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* Поза: 0 — обычный полёт, дальше — номер из листа --pose-sheet. --pose-drawn — какого размера она нарисована, % */
+/* поза и её размер */
 @property --pose { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --pose-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
 
-/* Затвор: 20 раз в секунду открывается (1) и закрывается (0) */
-@property --shutter { syntax: "<integer>"; inherits: true; initial-value: 1; }
+/* обновление 20 раз в секунду. без inherits: false мигает safari */
+@property --shutter { syntax: "<integer>"; inherits: false; initial-value: 1; }
 
 .flight {
   --flight-cycle: 10000ms;
   --flight-frames: 200;
+  --clocks: running;
 
-  /* Размах восьмёрки и наклон */
+  /* покачивание и наклон */
   --course-x-amp: 24;
   --course-y-amp: 16;
   --bank-amp: 3deg;
 
-  /* Цикл спрайта. Крики подменяют имя, чтобы он начался с первого кадра */
+  /* цикл спрайта */
   --sprite-loop: sprite-frames;
-  --loop: var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
+  --loop: var(--sprite-loop) var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite var(--clocks);
 
-  /* След и искры отстают от Облома на секунду */
-  --lag: flight-phase var(--flight-cycle) 1000ms steps(var(--flight-frames), jump-end) infinite;
+  /* след немного отстаёт */
+  --lag: flight-phase var(--flight-cycle) 1000ms steps(var(--flight-frames), jump-end) infinite var(--clocks);
 }
 
-/* Облом летит восьмёркой и наклоняется туда, куда летит */
+/* пока полёта не видно, он на паузе */
+@container sleep style(--flash-on: 0) {
+  .flight {
+    --clocks: paused;
+  }
+}
+
+/* летит восьмёркой */
 .oblom__body,
 .oblom__trail,
 .oblom__sparks {
@@ -38,14 +45,14 @@
   rotate: calc(sin(var(--flight-phase) * 1turn) * var(--bank-amp));
 }
 
-/* Линии наклоняются в обратную сторону и слабее */
+/* линии наклоняются в другую сторону */
 .flight__screen::before {
   rotate: calc(var(--lines-turn) - sin(var(--flight-phase) * 1turn) * var(--bank-amp) * 2 / 3);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .flight {
-    animation: flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite;
+    animation: flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite var(--clocks);
   }
 
   .flight__screen::before,
@@ -58,8 +65,7 @@
     animation: var(--loop), var(--lag);
   }
 
-  /* Поза рисуется слоем поверх обычного цикла. Далёкий Облом нарисован маленьким,
-     растягиваем его обратно — поэтому пиксель вдали и вблизи одинаковый */
+  /* поза поверх обычного полёта */
   @container not style(--pose: 0) {
     .oblom__body,
     .oblom__trail {
@@ -94,7 +100,7 @@
   50%, 100% { --shutter: 0; }
 }
 
-/* На каждую позу — 6 кадров */
+/* кадры позы */
 @keyframes pose-loop {
   from { background-position-x: calc(100% * (var(--pose) - 1) * 6 / (var(--pose-frames) - 1)); }
   to { background-position-x: calc(100% * ((var(--pose) - 1) * 6 + 5) / (var(--pose-frames) - 1)); }
@@ -104,7 +110,7 @@
   to { background-position-x: 100%; }
 }
 
-/* То же под другими именами: новое имя начинает цикл с первого кадра */
+/* то же самое, но с другим именем, чтобы анимация началась заново */
 @keyframes sprite-frames-odd {
   to { background-position-x: 100%; }
 }

@@ -1,21 +1,9 @@
-/* Подушки: движение. Кадр — 100 мс.
+/* броски подушек, кадр — 100 мс */
 
-   Бросок после клика по столбцу, кадры:
-   0–4      подушка летит по дуге, Облом замечает её и пугается
-   5        удар: экран трясёт, фон краснеет, Облома отбрасывает вглубь — с каждым разом сильнее
-   6–9      подушка пружинит и прилипает
-   8        загорается следующий столбец
-   13       Облом летит дальше с подушкой на себе
-
-   После третьего броска:
-   37–38    Облом замахивается
-   39–45    стряхивает подушки, они разлетаются
-   46       всё как в начале, после паузы можно бросать снова */
-
-/* 1 — подушки стряхнул */
+/* 1 — стряхнул подушки */
 @property --pillows-over { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
-/* Что добавил каждый бросок слою, на котором задано */
+/* что добавляет каждый бросок */
 @property --hit-1 { syntax: "*"; inherits: false; }
 @property --hit-2 { syntax: "*"; inherits: false; }
 @property --hit-3 { syntax: "*"; inherits: false; }
@@ -28,7 +16,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ---- Столбцы ---- */
+  /* столбцы */
   .pillows__aims {
     --aim-blink: pillows-blink;
 
@@ -39,7 +27,7 @@
     animation: pillows-peek 2400ms steps(2) infinite;
   }
 
-  /* ---- Облом и линии уходят вглубь вместе ---- */
+  /* облом и линии отлетают вместе */
   .pillows .flight__oblom,
   .pillows .flight__screen::before {
     --far-size: calc(100 / (100 + (var(--away-far) * var(--away) + var(--depart-far) * var(--depart)) / 100));
@@ -59,7 +47,7 @@
     }
   }
 
-  /* ---- Каждый слой играет свой цикл и всё, что добавили броски. Последний бросок главнее ---- */
+  /* последний бросок главнее */
   .pillows .flight__screen,
   .pillows .oblom__recoil,
   .pillows .pillows__pillow,
@@ -76,7 +64,7 @@
     animation: var(--loop), var(--lag), var(--hit-1, none), var(--after-hits, none);
   }
 
-  /* ---- Бросок слева ---- */
+  /* бросок слева */
   .pillows:has(.pillows__aim :checked) {
     .flight__screen {
       --hit-1:
@@ -95,7 +83,7 @@
       --hit-1: pillows-recoil-1 400ms steps(2) 500ms;
     }
 
-    /* Обычные циклы прячутся, вместо них играет ::after */
+    /* на время удара обычную анимацию прячем */
     .oblom__body {
       --hit-1: pillows-hide 1ms forwards;
     }
@@ -130,7 +118,7 @@
     }
   }
 
-  /* ---- Бросок справа ---- */
+  /* бросок справа */
   .pillows:has(:is(#pillow-2, #pillow-3):checked) {
     .flight__screen {
       --hit-2:
@@ -180,7 +168,7 @@
     }
   }
 
-  /* ---- Последний бросок, потом Облом стряхивает подушки ---- */
+  /* последний бросок, облом стряхивает подушки */
   .pillows:has(#pillow-3:checked) {
     .flight__screen {
       --hit-3:
@@ -259,7 +247,7 @@
     }
   }
 
-  /* ---- Стряхнул: броски забыты, новый круг начнётся с нуля ---- */
+  /* всё сначала */
   @container style(--pillows-over: 1) {
     .pillows:has(#pillow-3:checked) {
       .flight__screen,
@@ -278,7 +266,7 @@
   }
 }
 
-/* Без движения подушка сразу на месте, а через 2 секунды после третьей Облом снова чистый */
+/* без анимаций */
 @media (prefers-reduced-motion: reduce) {
   .pillows:has(.pillows__aim :checked) {
     .oblom__body {
@@ -317,20 +305,20 @@
   to { --sheet: url("../img/oblom-fly-fast.png"); }
 }
 
-/* ---- Столбцы ---- */
+/* столбцы */
 @keyframes pillows-blink {
   0% { background-color: rgb(255 0 0 / 30%); }
   67% { background-color: transparent; }
 }
 
-/* Подушка в руке пульсирует */
+/* подушка в руке */
 @keyframes pillows-hand {
   0% { cursor: var(--hand-1), pointer; }
   33%, 83% { cursor: var(--hand-2), pointer; }
   50% { cursor: var(--hand-3), pointer; }
 }
 
-/* Подушка в углу просится в руку: спряталась, высунулась, вернулась */
+/* подушка выглядывает из угла */
 @keyframes pillows-peek {
   0%, 100% { --peek: 30; --peek-turn: -20deg; scale: 150%; }
   25% { --peek: 24; --peek-turn: -21deg; scale: 149% 151%; }
@@ -348,7 +336,7 @@
   83% { --peek: 30; --peek-turn: -20deg; scale: 150%; }
 }
 
-/* ---- Экран ---- */
+/* тряска экрана */
 @keyframes pillows-shake-1 {
   0% { translate: calc(6 * var(--pmu)) 0; }
   33% { translate: calc(-3 * var(--pmu)) 0; }
@@ -367,7 +355,7 @@
   67% { translate: 0 0; }
 }
 
-/* Одинаковые, но с разными именами: быстрый следующий бросок начинает заново */
+/* одинаковые, но с разными именами, чтобы запускались заново */
 @keyframes pillows-red-1 {
   0% { background-color: var(--c-yellow); animation-timing-function: ease-out; }
   8% { background-color: var(--c-hit); }
@@ -389,7 +377,7 @@
   100% { background-color: var(--c-yellow); }
 }
 
-/* ---- Облома отбрасывает вглубь и в сторону ---- */
+/* облом отлетает от удара */
 @keyframes pillows-push-1 {
   0% { --away: 21; }
   8% { --away: 33; }
@@ -456,7 +444,7 @@
   75% { translate: 0 0; scale: 100%; }
 }
 
-/* ---- Подушка летит, плющится от удара и пружинит ---- */
+/* полёт подушки */
 @keyframes pillows-fly-1 {
   0% { translate: calc(-900 * var(--pmu)) calc(330 * var(--pmu)); rotate: -80deg; scale: 160% 150%; }
   10% { translate: calc(-731 * var(--pmu)) calc(156 * var(--pmu)); rotate: -55deg; scale: 146% 134%; }
@@ -496,7 +484,7 @@
   90%, 100% { translate: 0 calc(55 * var(--pmu)); rotate: -3deg; scale: 108% 108%; }
 }
 
-/* Телефон: вылетает из угла, где торчала */
+/* телефон */
 @media (orientation: portrait) and (width < 768px) {
   @keyframes pillows-fly-1 {
     0% { translate: calc(-50cqi + 70 * var(--pmu)) calc(50svh - 70 * var(--pmu)); rotate: -34deg; scale: 144% 160%; }
@@ -538,8 +526,8 @@
   }
 }
 
-/* ---- Висящие подушки ---- */
-/* Вздрагивают от следующего удара */
+/* подушки на обломе */
+/* вздрагивают от удара */
 @keyframes pillows-jolt-2 {
   0% { --nudge-x: -12; --nudge-y: -2; --nudge-turn: -4; --nudge-width: 96; --nudge-height: 104; }
   25% { --nudge-x: 6; --nudge-y: 1; --nudge-turn: 3; --nudge-width: 103; --nudge-height: 98; }
@@ -552,7 +540,7 @@
   50% { --nudge-x: 0; --nudge-y: -2; --nudge-turn: 0; --nudge-width: 101; --nudge-height: 99; }
 }
 
-/* Пружинят, когда Облом отталкивается. Три копии — для перезапуска */
+/* пружинят, копии нужны для перезапуска */
 @keyframes pillows-bob-1 {
   0%, 17%, 29%, 67%, 79%, 100% { --nudge-x: 0; --nudge-y: 0; --nudge-turn: 0; --nudge-width: 100; --nudge-height: 100; }
   21% { --nudge-x: 0; --nudge-y: 6; --nudge-turn: 1; --nudge-width: 104; --nudge-height: 96; }
@@ -577,7 +565,7 @@
   75% { --nudge-x: 0; --nudge-y: -3; --nudge-turn: 1; --nudge-width: 98; --nudge-height: 102; }
 }
 
-/* Слетают с Облома: сначала поджимаются, потом разлетаются */
+/* разлетаются */
 @keyframes pillows-off-1 {
   0% { visibility: visible; --nudge-x: 4; --nudge-y: -2; --nudge-width: 97; --nudge-height: 103; }
   11% { --nudge-x: 8; --nudge-y: -4; --nudge-width: 94; --nudge-height: 106; }
@@ -617,7 +605,7 @@
   100% { visibility: hidden; }
 }
 
-/* ---- Спрайты ---- */
+/* спрайты */
 @keyframes pillows-hide {
   from, to { --sheet: none; }
 }
@@ -770,7 +758,7 @@
   to { background-position-x: 100%; }
 }
 
-/* Стряхивает */
+/* стряхивает */
 @keyframes pillows-body-shake-off {
   from, to { visibility: visible; --sheet: url("../img/oblom-shake-off.png"); background-size: 800% 100%; }
   from { background-position-x: 0; }
@@ -795,7 +783,7 @@
   to { background-position-x: 100%; }
 }
 
-/* Снова обычный полёт */
+/* снова летит */
 @keyframes pillows-body-end {
   from, to { --sheet: url("../img/oblom-fly-fast.png"); }
   from { background-position-x: 0; }

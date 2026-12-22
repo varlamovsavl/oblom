@@ -1,5 +1,4 @@
-/* Вылет из вспышки: раскладка. Линии обрезает .flight__screen, а Облом лежит рядом —
-   поэтому он виден и выше экрана, под звездой. Движение — в arrive-motion.css */
+/* вылет из вспышки */
 
 .arrive__view {
   position: sticky;
@@ -14,7 +13,7 @@
   grid-area: 1 / 1;
 }
 
-/* Встречный воздух: 24 кадра в ряд, 9 стадий поворота сверху вниз */
+/* встречный ветер */
 .arrive__wind {
   grid-area: 1 / 1;
   place-self: center;
@@ -26,7 +25,7 @@
   visibility: hidden;
 }
 
-/* Телефон: свой вертикальный лист */
+/* телефон */
 @media (orientation: portrait) and (width < 768px) {
   .arrive__wind {
     width: calc(var(--lines-rows) * var(--lines-cell));
@@ -35,7 +34,7 @@
   }
 }
 
-/* 12 поз вылета по 6 кадров */
+/* позы вылета */
 .arrive .flight__oblom {
   --pose-frames: 72;
 

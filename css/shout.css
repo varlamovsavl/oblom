@@ -1,7 +1,6 @@
-/* Крики: кнопка → бабл → Облом уворачивается, четыре раза.
-   Движение — в shout-motion.css */
+/* крики */
 
-/* ---- Призыв ---- */
+/* призыв */
 .flight__hint,
 .arrive__hint {
   grid-area: 1 / 1;
@@ -16,25 +15,25 @@
   white-space: nowrap;
 }
 
-/* Нужен только с движением (away-motion.css) */
+/* только для анимации */
 .arrive__hint {
   display: none;
 }
 
-/* ---- Крик: кнопка и бабл в одной ячейке, место — сдвиг от центра экрана ---- */
+/* кнопка и бабл */
 .shout {
   --shout-zoom: 120;
   --shout-px: calc(var(--px) * var(--shout-zoom) / 100);
   --bubble-zoom: var(--shout-zoom);
 
-  /* Не ближе половины своей ширины к краю */
+  /* чтобы не вылезало за край */
   --shout-half: 160;
   --shout-edge: max(0px, 50cqi - var(--shout-half) * var(--shout-px));
   --shout-left: clamp(-1 * var(--shout-edge), var(--shout-x) * var(--move), var(--shout-edge));
   --shout-top: calc(var(--shout-y) * var(--move));
   --button-left: var(--shout-left);
 
-  /* Размах полёта бабла в стороны */
+  /* полёт в стороны */
   --path-x: var(--move);
 
   display: grid;
@@ -48,7 +47,7 @@
 .shout--3 { --shout-x: -430; --shout-y: -170; }
 .shout--4 { --shout-x: 415; --shout-y: 45; }
 
-/* Чёрный крест, на нём жёлтый поменьше — получается рамка */
+/* рамка */
 .shout__button {
   --p: var(--shout-px);
 
@@ -75,7 +74,7 @@
   letter-spacing: -0.07em;
 }
 
-/* Фокус с клавиатуры: радиокнопка скрыта, рамка — на кнопке */
+/* фокус с клавиатуры */
 .shout:has(:focus-visible) .shout__button {
   outline: calc(6 * var(--px)) solid var(--c-red);
   outline-offset: calc(4 * var(--px));
@@ -87,7 +86,7 @@
   visibility: hidden;
 }
 
-/* ---- Слой уворота и удара: на его время обычный цикл прячется ---- */
+/* уворот и удар */
 .oblom__trail::after,
 .oblom__sparks::after,
 .oblom__body::after {
@@ -103,7 +102,7 @@
   visibility: hidden;
 }
 
-/* След и искры в увороте больше обычных */
+/* след больше обычного */
 .oblom__trail,
 .oblom__sparks {
   --dodge-width: calc(858 * var(--unit));
@@ -112,7 +111,7 @@
   --dodge-top: calc((-117 - var(--trail-top)) * var(--unit));
 }
 
-/* ---- Планшет: кнопки под Обломом и над ним ---- */
+/* планшет */
 @media (orientation: portrait) {
   .shout {
     --shout-zoom: 100;
@@ -126,7 +125,7 @@
   .shout--4 { --shout-y: 260; }
 }
 
-/* ---- Телефон: кнопки по углам, призыв в две строки ---- */
+/* телефон */
 @media (orientation: portrait) and (width < 768px) {
   .flight__hint,
   .arrive__hint {
