@@ -1,115 +1,66 @@
 /* Полёт: Облом летит на зрителя.
-   Экран — стопка слоёв в одной ячейке: линии скорости → Облом.
-
-   Числа — px макета Figma (сцена 4: десктоп 1:158, планшет 1:1441, телефон 1:2453)
-   или клетки спрайтов Pixel Studio; у каждого числа есть имя ниже. */
+   Экран — стопка слоёв в одной ячейке: линии скорости, над ними Облом */
 
 .flight {
-  /* Линии скорости: круг 160 × 120 клеток, клетка 12 px макета (1920 × 1440) — размер на экране.
-     Спрайт с 2026-12-19 в разрешении 148 × 111 (пиксель 13) и растягивается на этот круг.
-     Своя единица, не --px: круг закрывает экран 1280 в ширину или 1024 в высоту,
-     поэтому всегда перекрывает экран, а на планшете линии той же величины, что на десктопе */
+  /* Линии скорости: круг 160 × 120 клеток, всегда больше экрана */
   --lines-cols: 160;
   --lines-rows: 120;
-  --lines-cell-size: 12;
-  --lines-cover-width: 1280;
-  --lines-cover-height: 1024;
-  --lines-cell: round(
-    var(--lines-cell-size) * max(100cqi / var(--lines-cover-width), 100svh / var(--lines-cover-height)),
-    1px
-  );
-
-  /* Размер Облома задаёт сцена: клетка спрайта в px макета (в макете 8, уменьшено по просьбе — 6).
-     Округляем до целого пикселя экрана, иначе пиксели выйдут разной ширины */
-  --cell-size: 6;
-  --cell: round(var(--cell-size) * var(--px), 1px);
-
-  /* Единица рисунка: клетка Облома — 8 единиц. В них нарисованы след и искры, в них же — сдвиги полёта */
-  --unit: calc(var(--cell) / 8);
-
-  /* Поворот круга линий (на телефоне — четверть оборота) */
+  --lines-cell: round(12 * max(100cqi / 1280, 100svh / 1024), 1px);
   --lines-turn: 0deg;
 
+  /* Клетка Облома: 6 пикселей макета */
+  --cell-size: 6;
+  --cell: round(var(--cell-size) * var(--px), var(--dot));
+
+  /* Единицы в масштабе Облома */
+  --unit: calc(var(--cell) / 8); /* след, искры и сдвиги полёта */
+  --pmu: calc(var(--cell) / 6); /* пиксель макета */
+  --body-px-x: calc(var(--cell) * 36 / 33); /* пиксель рисунка тела */
+  --body-px-y: calc(var(--cell) * 63 / 58);
+
+  /* Единица для уворотов, баблов и вылета */
+  --move: var(--px);
+
+  /* Через сколько крики и подушки начинаются заново */
+  --repeat-pause: 6000ms;
 }
 
-/* Экран — стопка слоёв в одной ячейке; position — для скрытых радиокнопок раундов */
+/* Снимает скролл 20 раз в секунду (flight-motion.css), на раскладку не влияет */
+.flight__camera {
+  display: contents;
+}
+
 .flight__screen {
   position: relative;
   display: grid;
-  grid-template: 100% / 100%; /* линии больше экрана — ячейка не должна раздуваться */
+  grid-template: 100% / 100%;
   height: 100svh;
   overflow: clip;
   background: var(--c-yellow);
 }
 
-/* Линии скорости — декор: центр круга в центре экрана, лишнее обрезает экран */
+/* Линии скорости нарисованы в 8 размерах, каждый — 88 % (22 / 25) от прошлого.
+   Берём ближайший к --lines-size и чуть доводим масштабом — так пиксель почти не меняется */
 .flight__screen::before {
-  --sheet: url("../img/oblom-lines.png");
+  --sheet: url("../img/oblom-lines.png?v=2");
+  --lines-size: 1;
+  --lines-row: clamp(0, round(log(var(--lines-size)) / log(22 / 25), 1), 7);
+  --lines-drawn: pow(22 / 25, var(--lines-row));
 
   content: "";
   grid-area: 1 / 1;
   place-self: center;
   width: calc(var(--lines-cols) * var(--lines-cell));
   height: calc(var(--lines-rows) * var(--lines-cell));
-  background: var(--sheet) 0 0 / calc(var(--sprite-frames) * 100%) 100% no-repeat;
+  background: var(--sheet) 0 calc(100% * var(--lines-row) / 7) / calc(var(--sprite-frames) * 100%) 800% no-repeat;
   rotate: var(--lines-turn);
+  scale: calc(var(--lines-size) / var(--lines-drawn));
   image-rendering: pixelated;
 }
 
-/* Телефон: экран высокий, а круг линий — горизонтальный (4 : 3), и длинные линии в нём лежат по бокам.
-   Поворачиваем круг на четверть оборота: линии по-прежнему летят к центру, но длинные идут
-   вдоль высокого экрана. Клетку берём ровно такой, чтобы повёрнутый круг закрывал экран:
-   так видно больше линий и они мельче. Запас --lines-cover-margin клеток — под покачивание камеры.
-   После поворота сверху оказываются боковые линии — они подлетают к Облому ближе верхних
-   и втыкались бы между ушей. Поэтому вокруг Облома спокойная зона: круг размером со след,
-   радиус — в клетках Облома, внутри линий не видно */
-@media (width < 768px) {
-  .flight {
-    --lines-cover-margin: 16;
-    --lines-cell: round(
-      up,
-      max(
-        100cqi / (var(--lines-rows) - var(--lines-cover-margin)),
-        100svh / (var(--lines-cols) - var(--lines-cover-margin))
-      ),
-      1px
-    );
-    --lines-calm-radius: 37;
-    --lines-turn: -90deg;
-  }
-
-  .flight__screen::before {
-    mask: radial-gradient(
-      circle,
-      transparent calc(var(--lines-calm-radius) * var(--cell)),
-      #000 calc(var(--lines-calm-radius) * var(--cell))
-    );
-  }
-}
-
-/* Тело Облома — в центре экрана, как во всех трёх макетах.
-   В спрайте тело ниже середины, поэтому поднимаем спрайт: margin-bottom сдвигает его на половину своей величины */
-.flight__oblom {
-  grid-area: 1 / 1;
-  place-self: center;
-  margin-bottom: calc(2 * var(--oblom-lift) * var(--unit));
-}
-
-/* Облом: стопка спрайтов, снизу вверх — след, искры, сам Облом.
-   Пиксель Облома округляем до целого пикселя экрана, иначе пиксели выйдут разной ширины.
-   След и искры меряем той же единицей, чтобы они держались вместе с Обломом */
-
+/* ---- Облом: снизу вверх — след, искры, тело ---- */
 .oblom {
-  /* Бокс Облома: 36 × 63 клетки — размер на экране, как был до пересборки спрайтов.
-     Спрайт с 2026-12-19 в разрешении 28 × 49 (крупнее пиксель) и растягивается на этот бокс;
-     след и искры (44 × 36) — так же, на свой прежний бокс 572 × 468 единиц */
-  --oblom-cols: 36;
-  --oblom-rows: 63;
-
-  /* Подъём тела к центру экрана, единиц */
-  --oblom-lift: 31;
-
-  /* След и искры: общий артборд 572 × 468 единиц, угол — (−136, 26) от угла Облома */
+  /* След и искры шире Облома: размер и сдвиг от его угла */
   --trail-width: 572;
   --trail-height: 468;
   --trail-left: -136;
@@ -117,35 +68,28 @@
 
   display: grid;
   grid-template: 100% / 100%;
-  width: calc(var(--oblom-cols) * var(--cell));
-  height: calc(var(--oblom-rows) * var(--cell));
+  width: calc(36 * var(--cell));
+  height: calc(63 * var(--cell));
 }
 
-/* Планшет: в макете Облом 0,85 от десктопа */
-@media (width < 1024px) {
-  .flight {
-    --cell-size: 5;
-  }
+/* В рисунке тело ниже середины — поднимаем его в центр экрана */
+.flight__oblom {
+  grid-area: 1 / 1;
+  place-self: center;
+  margin-bottom: calc(62 * var(--unit));
 }
 
-/* Телефон: в макете Облом 0,39 от десктопа; 6 × 0,39 ≈ 2,3; при клетке 2 Облом всего 72 px в ширину, поэтому 3 */
-@media (width < 768px) {
-  .flight {
-    --cell-size: 3;
-  }
-}
-
-/* Обёртка уворота: двигает тело, след и искры вместе. Внутри та же стопка, что у .oblom */
+/* Обёртка уворота: двигает тело, след и искры вместе */
 .oblom__dodge {
   display: grid;
   grid-area: 1 / 1;
   grid-template: 100% / 100%;
 }
 
-/* Все слои Облома — спрайты Pixel Studio, кадры в ряд */
 .oblom__trail,
 .oblom__sparks,
 .oblom__body {
+  position: relative;
   grid-area: 1 / 1;
   background-image: var(--sheet);
   background-size: calc(var(--sprite-frames) * 100%) 100%;
@@ -153,7 +97,6 @@
   image-rendering: pixelated;
 }
 
-/* След и искры шире Облома */
 .oblom__trail,
 .oblom__sparks {
   width: calc(var(--trail-width) * var(--unit));
@@ -162,8 +105,12 @@
   margin-left: calc(var(--trail-left) * var(--unit));
 }
 
+/* Два ряда: красный след и жёлтый — для красного фона у двери */
 .oblom__trail {
-  --sheet: url("../img/oblom-trail.png");
+  --sheet: url("../img/oblom-trail.png?v=2");
+  --pose-origin: 48% 58%;
+
+  background-size: calc(var(--sprite-frames) * 100%) 200%;
 }
 
 .oblom__sparks {
@@ -172,4 +119,28 @@
 
 .oblom__body {
   --sheet: url("../img/oblom-fly-fast.png");
+  --pose-origin: 48% 59%; /* центр тела */
+}
+
+/* ---- Планшет: движения в масштабе Облома, чтобы он не улетал за край ---- */
+@media (orientation: portrait) {
+  .flight {
+    --move: var(--pmu);
+  }
+}
+
+/* ---- Телефон: круг линий стоит на боку, чтобы закрыть высокий экран ---- */
+@media (orientation: portrait) and (width < 768px) {
+  .flight {
+    --cell-size: 3;
+    --lines-cell: round(up, max(100cqi / 104, 100svh / 144), 1px);
+    --lines-turn: -90deg;
+  }
+
+  /* Вокруг Облома линий нет, иначе они втыкаются ему между ушей */
+  .flight__screen::before {
+    --calm: calc(37 * var(--cell) * var(--lines-drawn));
+
+    mask: radial-gradient(circle, transparent var(--calm), #000 var(--calm));
+  }
 }

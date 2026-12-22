@@ -1,0 +1,345 @@
+/* Облом вылетает, падает и становится коробкой, мс сцены (часы — в door-motion.css):
+
+   100–700      выбивает дверь головой и срывается вниз
+   700–2300     летит вниз, камера догоняет
+   2300–3600    удар об пол: расплющился и сложился в коробку
+   3600         готово (--boxed): коробка вздрагивает, под курсором приоткрывается
+
+   Клик по коробке, мс:
+   0–1000       крышку выбивает
+   500–1400     вылетает вспышка с надписью
+   1800–2400    проявляется подпись */
+
+/* 1 — коробку можно открыть */
+@property --boxed { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+/* Насколько приоткрыта под курсором, 0–5 */
+@property --box-peek { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+/* Насколько Облом выше или ниже своего места, клетки */
+@property --fall { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+@supports (view-timeline: --pillows block) {
+  @media (prefers-reduced-motion: no-preference) {
+    .box,
+    .fired {
+      --boxed: max(var(--scene) - 71, 0);
+
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .box__button,
+    .pillows:has(#box-opened:checked) .fired {
+      visibility: hidden;
+    }
+
+    /* ---- Падение ---- */
+    @container not style(--scene: 0) {
+      .box__stage {
+        animation:
+          box-shake 400ms steps(2) calc(2300ms + var(--scene-time)) paused,
+          box-slam 200ms steps(2) calc(3400ms + var(--scene-time)) paused;
+      }
+
+      .box__lines {
+        animation:
+          box-lines 600ms steps(6, jump-none) infinite,
+          box-visible 1600ms calc(700ms + var(--scene-time)) paused,
+          box-lines-below 1000ms steps(2) calc(700ms + var(--scene-time)) paused;
+      }
+
+      /* Падение крутится всегда, остальное его закрывает в своё время */
+      .pillows .box__oblom {
+        translate: 0 calc(var(--fall) * var(--door-cell));
+        animation:
+          box-fall 600ms steps(6, jump-none) infinite,
+          box-empty 100ms var(--scene-time) paused,
+          box-dive 600ms steps(12, jump-none) calc(100ms + var(--scene-time)) paused,
+          box-boxed 1400ms steps(14, jump-none) calc(2200ms + var(--scene-time)) forwards paused,
+          box-path 5000ms steps(2) calc(100ms + var(--scene-time)) both paused;
+      }
+    }
+
+    @container style(--boxed: 1) {
+      /* ---- Коробка ---- */
+      .pillows .box__oblom {
+        visibility: hidden;
+        animation: none;
+      }
+
+      .box__button {
+        visibility: visible;
+        pointer-events: auto;
+        transition: --box-peek 500ms steps(5, jump-start);
+      }
+
+      .box__lid {
+        transform-origin: 50% calc(620 * var(--door-cell) / 6); /* качается на полу */
+        animation:
+          box-rattle 5000ms steps(2) 600ms infinite,
+          box-nudge 5000ms step-end 600ms infinite;
+      }
+
+      .box__button:has(:focus-visible) {
+        --box-peek: 5;
+      }
+
+      @media (hover: hover) {
+        .box__button:hover {
+          --box-peek: 5;
+        }
+      }
+
+      /* ---- Открыли ---- */
+      .pillows .box__button:has(:checked) {
+        --box-peek: 0;
+
+        outline: none;
+        pointer-events: none;
+        transition: none;
+      }
+
+      .box__button:has(:checked) .box__lid {
+        animation:
+          box-burst 1000ms steps(10, jump-none) both,
+          box-gone 1ms 1100ms forwards;
+      }
+
+      .pillows:has(#box-opened:checked) {
+        .fired__flash {
+          visibility: hidden;
+          animation:
+            fired-in 900ms steps(9, jump-none) 500ms forwards,
+            fired-loop var(--sprite-cycle) steps(24, jump-none) 1400ms infinite;
+        }
+
+        .fired__title {
+          visibility: hidden;
+          animation:
+            fired-title-in 900ms steps(2) 500ms forwards,
+            fired-breathe var(--sprite-cycle) steps(2) 1400ms infinite;
+        }
+
+        .fired__credits {
+          visibility: hidden;
+          animation: fired-credits-in 600ms steps(12) 1800ms forwards;
+        }
+      }
+    }
+
+    @container not style(--box-peek: 0) {
+      .box__lid {
+        --sheet: url("../img/box-peek.png?v=4");
+        --box-frames: 5;
+        --box-frame: calc(var(--box-peek) - 1);
+
+        animation: none;
+      }
+    }
+  }
+}
+
+/* ---- Падение ---- */
+@keyframes box-empty {
+  from, to { visibility: hidden; }
+}
+
+@keyframes box-visible {
+  from, to { visibility: visible; }
+}
+
+@keyframes box-lines {
+  from { --box-frame: 0; }
+  to { --box-frame: 5; }
+}
+
+/* Штрихи — только ниже двери, сдвиги те же, что в door-leave */
+@keyframes box-lines-below {
+  0% { clip-path: inset(calc(177 * var(--door-cell) - 4svh) 0 0); }
+  10% { clip-path: inset(calc(177 * var(--door-cell) - 17svh) 0 0); }
+  20% { clip-path: inset(calc(177 * var(--door-cell) - 33svh) 0 0); }
+  30% { clip-path: inset(calc(177 * var(--door-cell) - 51svh) 0 0); }
+  40% { clip-path: inset(calc(177 * var(--door-cell) - 70svh) 0 0); }
+  50% { clip-path: inset(calc(177 * var(--door-cell) - 90svh) 0 0); }
+  60% { clip-path: inset(calc(177 * var(--door-cell) - 111svh) 0 0); }
+  70% { clip-path: inset(calc(177 * var(--door-cell) - 133svh) 0 0); }
+  80%, 100% { clip-path: inset(calc(177 * var(--door-cell) - 156svh) 0 0); }
+}
+
+/* Кадр выше обычного: в нём длинный след */
+@keyframes box-dive {
+  from, to {
+    --sheet: url("../img/oblom-dive.png?v=8");
+    --trail: url("../img/oblom-dive-trail.png?v=13");
+    --box-frames: 12;
+
+    visibility: visible;
+    height: calc(1120 * var(--door-cell) / 6);
+    margin-top: calc(-440 * var(--door-cell) / 6);
+  }
+  from { --box-frame: 0; }
+  to { --box-frame: 11; }
+}
+
+@keyframes box-fall {
+  from, to {
+    --sheet: url("../img/oblom-fall.png?v=4");
+    --trail: url("../img/oblom-fall-trail.png");
+    --box-frames: 6;
+
+    visibility: visible;
+  }
+  from { --box-frame: 0; }
+  to { --box-frame: 5; }
+}
+
+@keyframes box-boxed {
+  from, to {
+    --sheet: url("../img/oblom-boxed.png?v=7");
+    --trail: url("../img/oblom-boxed-trail.png?v=3");
+    --box-frames: 14;
+
+    visibility: visible;
+  }
+  from { --box-frame: 0; }
+  to { --box-frame: 13; }
+}
+
+/* Вылетел по дуге, падает с разгоном, камера догоняет. 1 % — 50 мс */
+@keyframes box-path {
+  0% { animation-timing-function: step-end; --fall: 22; }
+  1% { animation-timing-function: step-end; --fall: 20; }
+  2% { animation-timing-function: step-end; --fall: 18; }
+  3% { animation-timing-function: step-end; --fall: 17; }
+  4% { animation-timing-function: step-end; --fall: 18; }
+  5% { animation-timing-function: step-end; --fall: 21; }
+  6% { animation-timing-function: step-end; --fall: 26; }
+  7% { animation-timing-function: step-end; --fall: 33; }
+  8% { animation-timing-function: step-end; --fall: 42; }
+  9% { animation-timing-function: step-end; --fall: 52; }
+  10% { animation-timing-function: step-end; --fall: 62; }
+  11% { animation-timing-function: step-end; --fall: 71; }
+  12% { --fall: 78; }
+  14% { --fall: 82; }
+  16% { --fall: 82; }
+  18% { --fall: 79; }
+  20% { --fall: 74; }
+  22% { --fall: 67; }
+  24% { --fall: 59; }
+  26% { --fall: 50; }
+  28% { --fall: 41; }
+  30% { --fall: 32; }
+  32% { --fall: 24; }
+  34% { --fall: 17; }
+  36% { --fall: 10; }
+  38% { --fall: 5; }
+  40% { --fall: 2; }
+  42%, 100% { --fall: 0; }
+}
+
+/* Экран вздрагивает: от падения и от крышки */
+@keyframes box-shake {
+  0% { translate: 0 calc(3 * var(--door-cell)); }
+  25% { translate: 0 calc(-2 * var(--door-cell)); }
+  50% { translate: 0 var(--door-cell); }
+  75%, 100% { translate: 0 0; }
+}
+
+@keyframes box-slam {
+  0% { translate: 0 var(--door-cell); }
+  50%, 100% { translate: 0 0; }
+}
+
+/* ---- Коробка: Облом бьётся внутри, сначала слабо, потом сильно ---- */
+@keyframes box-rattle {
+  0% { rotate: -2deg; translate: calc(-1 * var(--door-cell)) 0; }
+  2% { rotate: 2deg; translate: var(--door-cell) calc(-1 * var(--door-cell)); }
+  4% { rotate: -2deg; translate: calc(-1 * var(--door-cell)) 0; }
+  6% { rotate: 1deg; translate: 0 0; }
+  8% { rotate: -1deg; translate: 0 0; }
+  10%, 50% { rotate: 0deg; translate: 0 0; }
+  52% { rotate: -2deg; translate: calc(-1 * var(--door-cell)) 0; }
+  54% { rotate: 3deg; translate: var(--door-cell) calc(-1 * var(--door-cell)); }
+  56% { rotate: -4deg; translate: calc(-2 * var(--door-cell)) calc(-1 * var(--door-cell)); }
+  58% { rotate: 4deg; translate: calc(2 * var(--door-cell)) calc(-2 * var(--door-cell)); }
+  60% { rotate: -4deg; translate: calc(-2 * var(--door-cell)) 0; }
+  62% { rotate: 3deg; translate: var(--door-cell) calc(-1 * var(--door-cell)); }
+  64% { rotate: -2deg; translate: calc(-1 * var(--door-cell)) 0; }
+  66%, 100% { rotate: 0deg; translate: 0 0; }
+}
+
+@keyframes box-nudge {
+  0% { --box-frame: 0; }
+  66% { --box-frame: 1; }
+  68% { --box-frame: 2; }
+  70% { --box-frame: 3; }
+  72% { --box-frame: 4; }
+  74% { --box-frame: 5; }
+  76% { --box-frame: 6; }
+  78% { --box-frame: 7; }
+  80%, 100% { --box-frame: 0; }
+}
+
+@keyframes box-burst {
+  from { --box-frame: 0; }
+  to { --box-frame: 9; }
+}
+
+@keyframes box-gone {
+  to { visibility: hidden; }
+}
+
+/* ---- Вспышка ---- */
+@keyframes fired-in {
+  from { visibility: visible; background-position-x: 0; }
+  to { visibility: visible; background-position-x: 100%; }
+}
+
+@keyframes fired-loop {
+  from, to { visibility: visible; --sheet: var(--fired-loop); background-size: 2400% 100%; }
+  from { background-position-x: 0; }
+  to { background-position-x: 100%; }
+}
+
+/* Надпись растёт и дышит вместе со звездой */
+@keyframes fired-title-in {
+  0% { visibility: hidden; scale: 0%; }
+  11% { visibility: hidden; scale: 13%; }
+  22% { visibility: hidden; scale: 41%; }
+  33% { visibility: visible; scale: 74%; }
+  44% { visibility: visible; scale: 97%; }
+  56% { visibility: visible; scale: 107%; }
+  67% { visibility: visible; scale: 108%; }
+  78% { visibility: visible; scale: 104%; }
+  89% { visibility: visible; scale: 101%; }
+  100% { visibility: visible; scale: 101%; }
+}
+
+@keyframes fired-breathe {
+  0%, 100% { scale: 101%; }
+  4% { scale: 103%; }
+  8% { scale: 104%; }
+  17% { scale: 102%; }
+  21% { scale: 101%; }
+  25% { scale: 99%; }
+  29% { scale: 97%; }
+  33% { scale: 96%; }
+  42% { scale: 98%; }
+  46% { scale: 99%; }
+  50% { scale: 101%; }
+  54% { scale: 103%; }
+  58% { scale: 104%; }
+  67% { scale: 102%; }
+  71% { scale: 101%; }
+  75% { scale: 99%; }
+  79% { scale: 97%; }
+  83% { scale: 96%; }
+  92% { scale: 98%; }
+  96% { scale: 99%; }
+}
+
+@keyframes fired-credits-in {
+  from { visibility: visible; opacity: 0; }
+  to { visibility: visible; opacity: 1; }
+}

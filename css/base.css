@@ -1,23 +1,19 @@
-/* Общие стили плаката */
+/* Шрифты и основа страницы */
 
-/* OblomSans Condensed — пиксельный шрифт логотипа (свой). Пиксель глифа 45 × 90 единиц из 1200 */
 @font-face {
   font-family: "Oblom Sans Condensed";
   src: url("../fonts/oblom-sans-condensed.woff2") format("woff2");
-  font-display: block; /* логотип без подмены шрифта: появляется только во вспышке, к тому времени шрифт уже есть */
+  font-display: block; /* логотип не должен мелькнуть чужим шрифтом */
 }
 
-/* Inter (OFL): оптический размер 14 (как Inter в Figma), ось wght 400–500, сабсет латиница + кириллица.
-   Курсива нет: «курсив» Figma — это прямое с наклоном 10° (skewX), см. bubble.css и sleep.css */
 @font-face {
   font-family: Inter;
   src: url("../fonts/inter.woff2") format("woff2");
   font-weight: 400 500;
-  font-style: normal;
   font-display: swap;
 }
 
-/* Ссылки внутри плаката долистывают плавно (при reduced motion — сразу, см. reset.css) */
+/* Ссылки долистывают плавно */
 html {
   scroll-behavior: smooth;
 }
@@ -26,13 +22,13 @@ body {
   background: var(--c-yellow);
 }
 
-/* Плакат — контейнер, от его ширины считается --px */
+/* От ширины плаката считается --px */
 .poster {
   container-type: inline-size;
   overflow-x: clip;
 }
 
-/* Скрыто визуально, но доступно скринридерам */
+/* Не видно на экране, но читают скринридеры */
 .visually-hidden {
   position: absolute;
   width: 1px;

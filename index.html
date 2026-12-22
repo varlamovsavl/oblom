@@ -6,72 +6,37 @@
   <title>Обломат — доставляем плохое</title>
   <meta name="description" content="Интерактивный веб-плакат «Обломат»: чертик Облом доставляет плохую новость.">
 
-  <!-- Спрайты после нажатия: грузим заранее, чтобы подмена спрайта не мигала пустотой -->
-  <link rel="preload" href="fonts/oblom-sans-condensed.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="img/phone-idle.png" as="image">
-  <link rel="preload" href="img/phone-hover.png" as="image">
-  <link rel="preload" href="img/phone-ring.png" as="image">
-  <link rel="preload" href="img/oblom-wake.png" as="image">
-  <link rel="preload" href="img/oblom-shake.png" as="image">
-  <link rel="preload" href="img/oblom-zzz-bang.png" as="image">
-  <link rel="preload" href="img/oblom-bang.png" as="image">
-  <link rel="preload" href="img/flash-in.png" as="image">
-  <link rel="preload" href="img/flash-loop.png" as="image">
-
-  <!-- Спрайты уворота (раунды «крикнуть», кадры 10–23) -->
-  <link rel="preload" href="img/oblom-dodge-low-left.png" as="image">
-  <link rel="preload" href="img/oblom-lines-dodge-low-left.png" as="image">
-  <link rel="preload" href="img/oblom-trail-dodge-low-left.png" as="image">
-  <link rel="preload" href="img/oblom-sparks-dodge-low-left.png" as="image">
-  <link rel="preload" href="img/oblom-dodge-high-left.png" as="image">
-  <link rel="preload" href="img/oblom-lines-dodge-high-left.png" as="image">
-  <link rel="preload" href="img/oblom-trail-dodge-high-left.png" as="image">
-  <link rel="preload" href="img/oblom-sparks-dodge-high-left.png" as="image">
-  <link rel="preload" href="img/oblom-dodge-snake.png" as="image">
-  <link rel="preload" href="img/oblom-dodge-loop.png" as="image">
-  <link rel="preload" href="img/oblom-lines-dodge-snake.png" as="image">
-  <link rel="preload" href="img/oblom-lines-dodge-loop.png" as="image">
-  <link rel="preload" href="img/oblom-trail-dodge-snake.png" as="image">
-  <link rel="preload" href="img/oblom-trail-dodge-loop.png" as="image">
-  <link rel="preload" href="img/oblom-sparks-dodge-snake.png" as="image">
-  <link rel="preload" href="img/oblom-sparks-dodge-loop.png" as="image">
-  <link rel="preload" href="img/oblom-dodge-high-right.png" as="image">
-  <link rel="preload" href="img/oblom-lines-dodge-high-right.png" as="image">
-  <link rel="preload" href="img/oblom-trail-dodge-high-right.png" as="image">
-  <link rel="preload" href="img/oblom-sparks-dodge-high-right.png" as="image">
-
-  <!-- Позы вылета из вспышки -->
-  <link rel="preload" href="img/oblom-arrive.png" as="image">
-  <link rel="preload" href="img/oblom-trail-arrive.png" as="image">
-  <link rel="preload" href="img/oblom-wind.png" as="image" media="(width >= 768px)">
-  <link rel="preload" href="img/oblom-wind-tall.png" as="image" media="(width < 768px)">
-
-  <link rel="stylesheet" href="css/variables.css">
-  <link rel="stylesheet" href="css/reset.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/bubble.css">
-  <link rel="stylesheet" href="css/sleep.css">
-  <link rel="stylesheet" href="css/sleep-motion.css">
-  <link rel="stylesheet" href="css/flight.css">
-  <link rel="stylesheet" href="css/flight-motion.css">
-  <link rel="stylesheet" href="css/shout.css">
-  <link rel="stylesheet" href="css/shout-motion.css">
-  <link rel="stylesheet" href="css/arrive.css">
-  <link rel="stylesheet" href="css/arrive-motion.css">
-  <link rel="stylesheet" href="css/pillows.css">
-  <link rel="stylesheet" href="css/pillows-motion.css">
+  <!-- Поправили стили — увеличьте ?v, иначе браузер покажет старые -->
+  <link rel="stylesheet" href="css/variables.css?v=112">
+  <link rel="stylesheet" href="css/reset.css?v=112">
+  <link rel="stylesheet" href="css/base.css?v=112">
+  <link rel="stylesheet" href="css/bubble.css?v=112">
+  <link rel="stylesheet" href="css/sleep.css?v=112">
+  <link rel="stylesheet" href="css/sleep-motion.css?v=112">
+  <link rel="stylesheet" href="css/flight.css?v=112">
+  <link rel="stylesheet" href="css/flight-motion.css?v=112">
+  <link rel="stylesheet" href="css/shout.css?v=112">
+  <link rel="stylesheet" href="css/shout-motion.css?v=112">
+  <link rel="stylesheet" href="css/arrive.css?v=112">
+  <link rel="stylesheet" href="css/arrive-motion.css?v=112">
+  <link rel="stylesheet" href="css/pillows.css?v=112">
+  <link rel="stylesheet" href="css/pillows-motion.css?v=112">
+  <link rel="stylesheet" href="css/away.css?v=112">
+  <link rel="stylesheet" href="css/away-motion.css?v=112">
+  <link rel="stylesheet" href="css/door.css?v=112">
+  <link rel="stylesheet" href="css/door-motion.css?v=112">
+  <link rel="stylesheet" href="css/box.css?v=112">
+  <link rel="stylesheet" href="css/box-motion.css?v=112">
+  <link rel="stylesheet" href="css/preload.css?v=112">
 </head>
 <body>
   <main class="poster">
-    <!-- Название плаката. Пока сцены интро нет, заголовок скрыт визуально;
-         потом его место — надпись «обломат» во вспышке -->
+    <!-- Название видно во вспышке, а здесь — для скринридеров -->
     <h1 class="visually-hidden">Обломат — доставляем плохое</h1>
 
-    <!-- Вступление: сон, вспышка и вылет из неё. Часы вспышки общие — Облом ждёт, пока раскроется звезда -->
+    <!-- Вступление: сон, вспышка и вылет -->
     <div class="intro">
-      <!-- Сон → звонок → вспышка. Секция выше экрана, экран приклеен: пролистали немного — телефон звонит, дальше — вспышка.
-           Скролл переключает состояния, переходы играют сами. Телефон — ссылка: страница долистывает до вспышки -->
+      <!-- Облом спит, листаем — телефон звонит -->
       <section class="sleep" aria-labelledby="sleep-title">
         <h2 class="visually-hidden" id="sleep-title">Облом спит на диване, рядом телефон</h2>
         <span class="sleep__stop" id="sleep-flash"></span>
@@ -81,7 +46,6 @@
             <div class="sleep__stage">
               <img class="sleep__layer sleep__nightstand" src="img/nightstand.svg" width="37" height="44" alt="">
 
-              <!-- Нажимается только телефон: по нему звоним Облому -->
               <a class="sleep__layer sleep__call" href="#sleep-flash">
                 <span class="visually-hidden">Позвонить Облому</span>
                 <img class="sleep__phone" src="img/phone.svg" width="83" height="36" alt="">
@@ -104,7 +68,7 @@
             </ul>
           </div>
 
-          <!-- Жёлтая звезда и логотип: слой над Обломом, он вылетает из-под звезды. Текст тот же, что у h1, поэтому скрыт от скринридеров -->
+          <!-- Звезда и логотип — выше Облома, он вылетает из-под них -->
           <div class="sleep__title" aria-hidden="true">
             <div class="sleep__stage">
               <span class="sleep__layer sleep__flash sleep__flash--star"></span>
@@ -117,121 +81,160 @@
         </div>
       </section>
 
-      <!-- Полёт: Облом летит прямо на зрителя. Линии скорости — декор, рисуются в CSS (.flight__screen::before) -->
-      <!-- Листаем от вспышки — Облом вылетает из неё и встаёт на место (arrive); экран с линиями отдельно, чтобы не обрезал Облома -->
+      <!-- Облом вылетает и летит на нас. Линии скорости рисует CSS -->
       <section class="flight arrive" aria-labelledby="flight-title">
         <h2 class="visually-hidden" id="flight-title">Облом летит доставлять плохую новость</h2>
 
-        <div class="arrive__view">
-          <div class="flight__screen"></div>
-          <div class="arrive__wind"></div>
+        <div class="flight__camera">
+          <div class="arrive__view">
+            <div class="flight__screen"></div>
+            <div class="arrive__wind"></div>
+            <div class="flight__away"></div>
 
-          <!-- Призыв: появляется, когда Облом долетел, через 400 мс — первая кнопка -->
-          <p class="flight__hint">Попробуйте остановить облома</p>
+            <p class="flight__hint">Попробуйте остановить облома</p>
 
-          <!-- Облом со следом. Восьмёрка полёта — на .oblom, уворот от бабла — на обёртке .oblom__dodge -->
-          <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас, за ним тянется красный след">
-            <div class="oblom__dodge">
-              <div class="oblom__trail"></div>
-              <div class="oblom__sparks"></div>
-              <div class="oblom__body"></div>
+            <!-- Копия призыва со следующего экрана: съезжает сверху, пока Облом возвращается -->
+            <p class="arrive__hint" aria-hidden="true">Закидайте облома подушками</p>
+
+            <!-- Облом: восьмёрка полёта — на нём самом, уворот — на обёртке -->
+            <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас, за ним тянется красный след">
+              <div class="oblom__dodge">
+                <div class="oblom__trail"></div>
+                <div class="oblom__sparks"></div>
+                <div class="oblom__body">
+                  <!-- Подушки со следующего экрана: листаем вверх — падают с Облома -->
+                  <span class="pillows__pillow pillows__pillow--1"></span>
+                  <span class="pillows__pillow pillows__pillow--2"></span>
+                  <span class="pillows__pillow pillows__pillow--3"></span>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <!-- Пять раундов «крикнуть». Радиокнопки одной группы: нажатая = идёт этот раунд.
-               Кнопка — label к своей радиокнопке; после нажатия на её месте печатается бабл,
-               он летит в Облома, Облом уворачивается. Следующая кнопка появляется в конце раунда -->
-          <div class="flight__shout shout shout--1">
-            <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-1">
-            <label class="shout__button" for="shout-1">
-              <span class="shout__label">крикнуть</span><span class="visually-hidden"> Облому: «остановись!!»</span>
-            </label>
-            <p class="shout__bubble bubble">
-              <span class="visually-hidden">остановись!!</span>
-              <span class="bubble__text" aria-hidden="true"><span class="bubble__part bubble__part--1">ос</span><span class="bubble__part bubble__part--2">тан</span><span class="bubble__part bubble__part--3">ов</span><span class="bubble__part bubble__part--4">ись</span><span class="bubble__part bubble__part--5">!</span><span class="bubble__part bubble__part--6">!</span></span>
-            </p>
-          </div>
+            <!-- Четыре крика. Нажали кнопку — на её месте печатается бабл и летит в Облома -->
+            <div class="shout shout--1">
+              <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-1">
+              <label class="shout__button" for="shout-1">
+                <span class="shout__label">крикнуть</span><span class="visually-hidden"> Облому: «остановись!!»</span>
+              </label>
+              <p class="shout__bubble bubble">
+                <span class="visually-hidden">остановись!!</span>
+                <span class="bubble__text" aria-hidden="true"><span class="bubble__part">ос</span><span class="bubble__part">тан</span><span class="bubble__part">ов</span><span class="bubble__part">ись</span><span class="bubble__part">!</span><span class="bubble__part">!</span></span>
+              </p>
+            </div>
 
-          <div class="flight__shout shout shout--2">
-            <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-2">
-            <label class="shout__button" for="shout-2">
-              <span class="shout__label">прогнать</span><span class="visually-hidden"> Облома: «не приезжай!!»</span>
-            </label>
-            <p class="shout__bubble bubble">
-              <span class="visually-hidden">не приезжай!!</span>
-              <span class="bubble__text" aria-hidden="true"><span class="bubble__part bubble__part--1">не</span><span class="bubble__part bubble__part--2"> пр</span><span class="bubble__part bubble__part--3">иез</span><span class="bubble__part bubble__part--4">жай</span><span class="bubble__part bubble__part--5">!</span><span class="bubble__part bubble__part--6">!</span></span>
-            </p>
-          </div>
+            <div class="shout shout--2">
+              <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-2">
+              <label class="shout__button" for="shout-2">
+                <span class="shout__label">отменить</span><span class="visually-hidden"> заказ: «отмени доставку!»</span>
+              </label>
+              <p class="shout__bubble bubble">
+                <span class="visually-hidden">отмени доставку!</span>
+                <span class="bubble__text" aria-hidden="true"><span class="bubble__part">отм</span><span class="bubble__part">ени </span><span class="bubble__part">дост</span><span class="bubble__part">авку</span><span class="bubble__part">!</span></span>
+              </p>
+            </div>
 
-          <div class="flight__shout shout shout--3">
-            <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-3">
-            <label class="shout__button" for="shout-3">
-              <span class="shout__label">отменить</span><span class="visually-hidden"> заказ: «отмени доставку!»</span>
-            </label>
-            <p class="shout__bubble bubble">
-              <span class="visually-hidden">отмени доставку!</span>
-              <span class="bubble__text" aria-hidden="true"><span class="bubble__part bubble__part--1">отм</span><span class="bubble__part bubble__part--2">ени </span><span class="bubble__part bubble__part--3">дост</span><span class="bubble__part bubble__part--4">авку</span><span class="bubble__part bubble__part--5">!</span></span>
-            </p>
-          </div>
+            <div class="shout shout--3">
+              <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-3">
+              <label class="shout__button" for="shout-3">
+                <span class="shout__label">отказаться</span><span class="visually-hidden">: «я передумал!»</span>
+              </label>
+              <p class="shout__bubble bubble">
+                <span class="visually-hidden">я передумал!</span>
+                <span class="bubble__text" aria-hidden="true"><span class="bubble__part">я </span><span class="bubble__part">пер</span><span class="bubble__part">еду</span><span class="bubble__part">мал</span><span class="bubble__part">!</span></span>
+              </p>
+            </div>
 
-          <div class="flight__shout shout shout--4">
-            <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-4">
-            <label class="shout__button" for="shout-4">
-              <span class="shout__label">отказаться</span><span class="visually-hidden">: «я передумал!»</span>
-            </label>
-            <p class="shout__bubble bubble">
-              <span class="visually-hidden">я передумал!</span>
-              <span class="bubble__text" aria-hidden="true"><span class="bubble__part bubble__part--1">я </span><span class="bubble__part bubble__part--2">пер</span><span class="bubble__part bubble__part--3">еду</span><span class="bubble__part bubble__part--4">мал</span><span class="bubble__part bubble__part--5">!</span></span>
-            </p>
-          </div>
-
-          <div class="flight__shout shout shout--5">
-            <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-5">
-            <label class="shout__button" for="shout-5">
-              <span class="shout__label">заорать</span><span class="visually-hidden"> Облому: «разворачивайся!!»</span>
-            </label>
-            <p class="shout__bubble bubble">
-              <span class="visually-hidden">разворачивайся!!</span>
-              <span class="bubble__text" aria-hidden="true"><span class="bubble__part bubble__part--1">раз</span><span class="bubble__part bubble__part--2">вора</span><span class="bubble__part bubble__part--3">чив</span><span class="bubble__part bubble__part--4">айся</span><span class="bubble__part bubble__part--5">!</span><span class="bubble__part bubble__part--6">!</span></span>
-            </p>
+            <div class="shout shout--4">
+              <input class="shout__trigger visually-hidden" type="radio" name="shout" id="shout-4">
+              <label class="shout__button" for="shout-4">
+                <span class="shout__label">заорать</span><span class="visually-hidden"> Облому: «разворачивайся!!»</span>
+              </label>
+              <p class="shout__bubble bubble">
+                <span class="visually-hidden">разворачивайся!!</span>
+                <span class="bubble__text" aria-hidden="true"><span class="bubble__part">раз</span><span class="bubble__part">вора</span><span class="bubble__part">чив</span><span class="bubble__part">айся</span><span class="bubble__part">!</span><span class="bubble__part">!</span></span>
+              </p>
+            </div>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- Подушки: тот же полёт, но без баблов. Экран делится на три столбца; горящий столбец — кнопка,
-         по нему с этой стороны вылетает подушка и прилипает к Облому. Три броска: слева → справа → снизу.
-         Подушки — CSS (img/pillow.png), Облом, след, искры и линии на ударах — спрайты (pillows-motion.css) -->
+    <!-- Подушки: экран — три столбца, горящий столбец — кнопка -->
     <section class="flight pillows" aria-labelledby="pillows-title">
       <h2 class="visually-hidden" id="pillows-title">Закидать Облома подушками</h2>
+      <span class="box__stop" id="box-stop"></span>
 
-      <div class="flight__screen">
-        <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас, в него летят подушки">
-          <div class="oblom__recoil">
-            <div class="oblom__trail"></div>
-            <div class="oblom__sparks"></div>
-            <div class="oblom__body">
-              <span class="pillows__pillow pillows__pillow--1"></span>
-              <span class="pillows__pillow pillows__pillow--2"></span>
-              <span class="pillows__pillow pillows__pillow--3"></span>
+      <div class="flight__camera">
+        <div class="pillows__view">
+          <div class="flight__screen">
+            <div class="flight__away"></div>
+
+            <p class="flight__hint">Закидайте облома подушками</p>
+
+            <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас, в него летят подушки">
+              <div class="oblom__recoil">
+                <div class="oblom__trail"></div>
+                <div class="oblom__sparks"></div>
+                <div class="oblom__body">
+                  <span class="pillows__pillow pillows__pillow--1"></span>
+                  <span class="pillows__pillow pillows__pillow--2"></span>
+                  <span class="pillows__pillow pillows__pillow--3"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Нажатая радиокнопка — последний бросок -->
+            <div class="pillows__aims">
+              <label class="pillows__aim pillows__aim--1">
+                <input class="visually-hidden" type="radio" name="pillow" id="pillow-1">
+                <span class="visually-hidden">Бросить подушку слева</span>
+              </label>
+              <label class="pillows__aim pillows__aim--2">
+                <input class="visually-hidden" type="radio" name="pillow" id="pillow-2">
+                <span class="visually-hidden">Бросить подушку справа</span>
+              </label>
+              <label class="pillows__aim pillows__aim--3">
+                <input class="visually-hidden" type="radio" name="pillow" id="pillow-3">
+                <span class="visually-hidden">Бросить последнюю подушку</span>
+              </label>
             </div>
           </div>
-        </div>
 
-        <!-- Столбцы-кнопки. У каждого броска своя радиокнопка (своё name): нажатая не отжимается -->
-        <div class="pillows__aims">
-          <label class="pillows__aim pillows__aim--1">
-            <input class="visually-hidden" type="radio" name="pillow-1" id="pillow-1">
-            <span class="visually-hidden">Бросить подушку слева</span>
-          </label>
-          <label class="pillows__aim pillows__aim--2">
-            <input class="visually-hidden" type="radio" name="pillow-2" id="pillow-2">
-            <span class="visually-hidden">Бросить подушку справа</span>
-          </label>
-          <label class="pillows__aim pillows__aim--3">
-            <input class="visually-hidden" type="radio" name="pillow-3" id="pillow-3">
-            <span class="visually-hidden">Бросить подушку снизу</span>
-          </label>
+          <!-- Вылетаем спиной через дверь, она закрывается, Облом остаётся внутри -->
+          <section class="door" aria-labelledby="door-title">
+            <h2 class="visually-hidden" id="door-title">Дверь, за которой остался Облом</h2>
+
+            <a class="door__panel" href="#box-stop">
+              <span class="visually-hidden">Открыть дверь</span>
+            </a>
+          </section>
+
+          <!-- Облом выбивает дверь, падает и становится коробкой -->
+          <section class="box" aria-labelledby="box-title">
+            <h2 class="visually-hidden" id="box-title">Облом превратился в красную коробку</h2>
+
+            <div class="box__stage">
+              <div class="box__lines"></div>
+              <div class="box__oblom"></div>
+
+              <label class="box__button">
+                <input class="visually-hidden" type="radio" name="box" id="box-opened">
+                <span class="visually-hidden">Открыть коробку</span>
+                <span class="box__lid"></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Открыли коробку — вспышка с плохой новостью -->
+          <section class="fired" aria-labelledby="fired-title">
+            <div class="fired__flash"></div>
+            <h2 class="fired__title" id="fired-title">ты уволен</h2>
+
+            <footer class="fired__credits">
+              <p>Варламов Савелий, БДЗ266</p>
+              <p>Куратор: Гриднев Сергей</p>
+            </footer>
+          </section>
         </div>
       </div>
     </section>

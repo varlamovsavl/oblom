@@ -1,111 +1,78 @@
-/* Сон → звонок → вспышка: движение. Все спрайты — 10 кадров в секунду.
+/* Сон → звонок → вспышка: движение.
+   Скролл только переключает состояния, а переходы доигрывают сами:
 
-   Скролл только переключает состояния, а не листает кадры. В каждом состоянии крутятся циклы,
-   каждый переход доигрывает сам до конца — где бы ни остановились, ничего не замирает.
-   Путь скролла (110svh, пока экран приклеен):
    0–20svh    сон
-   20–90svh   звонок (--started: 1): Облом просыпается и дрожит
-   от 90svh   вспышка (--flash-on: 1): раскрывается и живёт в цикле
-   100svh     сюда плавно долистывает клик по телефону
+   20–90svh   звонок (--started): Облом просыпается и дрожит
+   от 90svh   вспышка (--flash-on): раскрывается и пульсирует
 
-   Звонок (время от запуска):
-   0      баблы сна пропадают; телефон звонит (цикл 10 кадров), Облом ещё спит, но уже дрожит (jitter)
-   200    Облом просыпается, «Zz…» превращаются в «!» — проход 12 кадров
-   1400   циклы по 12 кадров: Облом дышит, «!» подпрыгивает
-   2000   вспышка разрешена
+   После звонка, мс:
+   200        просыпается, «Zz…» превращаются в «!»
+   1400       проснулся и дрожит
+   2000       теперь можно вспышку: раньше она ждёт, даже если пролистали быстро
 
-   Вспышка: 9 кадров flash-in за 900 мс, потом цикл flash-loop. Показываем меньшее из двух: --flash-play (раскрытие
-   от точки скролла) и --flash-gate (разрешение по времени). Поэтому после клика по телефону или быстрой прокрутки
-   Облом сначала успевает проснуться и подрожать. Но если экран уже поехал дальше (--hurry), ждать нельзя: звезда
-   раскрывается сразу, за те же 900 мс (--flash-rush), и Облом из неё вылетает (arrive-motion.css).
+   Экран уже поехал дальше (--hurry) — звезда раскрывается сразу.
+   Листаем вверх — всё идёт обратно с того же места */
 
-   Назад: выше 90svh вспышка сворачивается за 600 мс, под ней Облом дрожит и телефон звонит; выше 20svh телефон
-   замолкает, Облом ложится (--clock идёт обратно с того места, где был), «!» превращается в «Zz…»,
-   мягко проявляются баблы сна. Передумали на полпути — переход разворачивается с того же кадра.
-
-   Флажки и номера кадров считаются из чисел ниже.
-   Без движения: после запуска сразу проснувшиеся, вспышка — сразу целиком */
-
-@property --started {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 0;
-}
-
+@property --started { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --flash-on { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --hurry { syntax: "<integer>"; inherits: false; initial-value: 0; }
 
-/* Время просыпания, мс: 0 → 1400, назад — обратно */
-@property --clock {
-  syntax: "<integer>";
-  inherits: true;
-  initial-value: 0;
-}
+/* Сколько прошло после звонка, мс */
+@property --clock { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
-/* Вспышка, 0–900 (100 — кадр): сколько раскрылась, сколько разрешило время и что в итоге */
+/* Вспышка, мс: раскрылась по скроллу, разрешена по времени, раскрылась в спешке, что показать */
 @property --flash-play { syntax: "<integer>"; inherits: false; initial-value: 0; }
-@property --flash-rush { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --flash-gate { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@property --flash-rush { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --flash-pos { syntax: "<integer>"; inherits: false; initial-value: 0; }
 
-/* Флажки: 1 — этот момент уже наступил; *-frame — номер кадра прохода, с нуля */
+/* Этот момент уже наступил: 0 или 1 */
 @property --awake { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --shaking { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --flashing { syntax: "<integer>"; inherits: false; initial-value: 0; }
 @property --covered { syntax: "<integer>"; inherits: false; initial-value: 0; }
-@property --wake-frame { syntax: "<integer>"; inherits: true; initial-value: 0; }
-@property --flash-frame { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --looping { syntax: "<integer>"; inherits: false; initial-value: 0; }
 
-/* Флажки скролла — на плакате: часы вспышки нужны и сну, и вылету */
+/* Номер кадра, с нуля */
+@property --wake-frame { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --flash-frame { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+.sleep {
+  view-timeline: --sleep block;
+}
+
+/* Состояния по скроллу. На плакате, потому что нужны и сну, и вылету */
 .poster {
   container-name: sleep;
   timeline-scope: --sleep;
-
-  /* Звонок, вспышка, спешка — экран поехал дальше (110svh) */
   animation:
     sleep-start linear forwards,
     flash-start linear forwards,
     hurry-start linear forwards;
-  animation-timeline: --sleep, --sleep, --sleep;
+  animation-timeline: --sleep;
   animation-range: contain 20svh cover 100%, contain 90svh cover 100%, exit 0% cover 100%;
-}
-
-.sleep {
-  --phone-idle-cycle: 3000ms;  /* телефон в покое: 30 кадров */
-  --phone-idle-frames: 30;
-  --phone-hover-time: 400ms;   /* наведение: 4 кадра, один проход */
-  --phone-hover-frames: 4;
-  --ring-cycle: 1000ms;    /* трель телефона: 10 кадров */
-  --ring-frames: 10;
-  --jitter-time: 100ms;    /* дрожание: вверх-вниз за 100 мс, ровно, с первого звонка */
-  --jitter-step: round(3 * var(--unit), 1px);
-  --wake-time: 1200ms;     /* просыпание и цикл после него: 12 кадров */
-  --dream-time: 800ms;     /* сны проявляются, когда Облом уже уснул */
-
-  view-timeline: --sleep block;
 }
 
 /* Часы сцены */
 .intro {
   --wake-frames: 12;
-  --flash-in-frames: 9;    /* проход вспышки: 9 кадров, 900 мс */
+  --flash-frames: 9;
 
-  --wake-at: 200;          /* моменты --clock, мс */
+  /* Моменты, мс */
+  --wake-at: 200;
   --shake-at: 1400;
-  --gate-delay: 2000ms;    /* раньше вспышка не начнётся: просыпание + полцикла дрожи */
+  --cover-at: 600; /* звезда закрыла сцену */
+  --flash-end: 900;
+  --gate-delay: 2000ms;
 
-  --flash-end: 900;        /* вспышка раскрыта, дальше цикл (по --flash-pos) */
-  --cover-at: 600;         /* пик взрыва: звезда закрыла сцену, подмену не видно */
+  /* Обратно */
+  --back-time: 1000ms;
+  --fold-time: 600ms;
 
-  --back-time: 1000ms;     /* Облом засыпает обратно */
-  --fold-time: 600ms;      /* вспышка сворачивается */
-}
-
-.intro {
   --clock: 0;
   --awake: clamp(0, var(--clock) - var(--wake-at) + 1, 1);
   --shaking: clamp(0, var(--clock) - var(--shake-at) + 1, 1);
+  --wake-frame: clamp(0, round(down, (var(--clock) - var(--wake-at)) / 100, 1), var(--wake-frames) - 1);
 
   --flash-play: 0;
   --flash-gate: 0;
@@ -114,9 +81,11 @@
   --flashing: clamp(0, var(--flash-pos), 1);
   --covered: clamp(0, var(--flash-pos) - var(--cover-at) + 1, 1);
   --looping: clamp(0, var(--flash-pos) - var(--flash-end) + 1, 1);
+  --flash-frame: clamp(0, round(down, var(--flash-pos) / 100, 1), var(--flash-frames) - 1);
 
-  --wake-frame: clamp(0, round(down, (var(--clock) - var(--wake-at)) / 100, 1), var(--wake-frames) - 1);
-  --flash-frame: clamp(0, round(down, var(--flash-pos) / 100, 1), var(--flash-in-frames) - 1);
+  --flash-time: var(--fold-time);
+  --rush-time: var(--fold-time);
+  --rush-delay: var(--gate-delay);
 
   container-name: scene;
   transition:
@@ -139,14 +108,13 @@
   }
 }
 
-/* Времена вспышки, когда ничего не торопит */
-.intro {
-  --flash-time: var(--fold-time);
-  --rush-time: var(--fold-time);
-  --rush-delay: var(--gate-delay); /* вернулись — держим, пока не сработает обычное разрешение, чтобы звезда не мигнула */
+@container sleep style(--flash-on: 1) {
+  .intro {
+    --flash-play: var(--flash-end);
+    --flash-time: calc(var(--flash-end) * 1ms);
+  }
 }
 
-/* Экран уже поехал — раскрываем звезду, не дожидаясь разрешения */
 @container sleep style(--hurry: 1) {
   .intro {
     --flash-rush: var(--flash-end);
@@ -155,15 +123,7 @@
   }
 }
 
-/* Долистали до вспышки — раскрывается; пролистали назад — сворачивается быстрее (--fold-time) */
-@container sleep style(--flash-on: 1) {
-  .intro {
-    --flash-play: var(--flash-end);
-    --flash-time: calc(var(--flash-end) * 1ms);
-  }
-}
-
-/* Без движения вспышка не раскрывается, а появляется целиком и сразу прячет сцену */
+/* Без движения вспышка появляется целиком */
 @media (prefers-reduced-motion: reduce) {
   .intro {
     --cover-at: 1;
@@ -178,6 +138,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* ---- Сон ---- */
   .sleep__oblom,
   .sleep__zzz {
     visibility: visible;
@@ -189,10 +150,7 @@
     visibility: hidden;
   }
 
-  /* Сон: каждый бабл мягко поднимается от своего места и испаряется наверху, потом пауза — и снова.
-     Летит половину круга (7–9,5 с), вторую половину его нет — на экране обычно два из четырёх.
-     У каждого своя длина круга и сдвиг — порядок сбивается и не повторяется, как во сне.
-     Отрицательные задержки — сон уже идёт, когда открыли страницу */
+  /* Баблы всплывают и тают. Круг у каждого свой, поэтому порядок не повторяется */
   .sleep__bubble {
     animation: dream-rise var(--rise-time) linear var(--rise-delay) infinite;
   }
@@ -202,72 +160,65 @@
   .sleep__bubble--calm { --rise-time: 14000ms; --rise-delay: -6500ms; --drift: 4; }
   .sleep__bubble--tell { --rise-time: 19000ms; --rise-delay: -15500ms; --drift: -5; }
 
-  /* Со звонком сон пропадает сразу, а возвращается мягко — после того как Облом уснул */
+  /* Сны пропадают сразу, а возвращаются мягко */
   .sleep__dream {
-    transition: opacity var(--dream-time) ease-out;
+    transition: opacity 800ms ease-out;
   }
 
-  @container sleep style(--started: 1) {
-    .sleep__dream {
-      transition: none;
-    }
-  }
-
-  @container scene style(--awake: 1) {
-    .sleep__dream {
-      opacity: 0;
-    }
-  }
-
-  /* Телефон: вместо статичной картинки — спрайт. Покой: цикл 30 кадров (3 с), 1-й кадр = phone.svg.
-     Наведение на телефон (или фокус с клавиатуры): 4 кадра один проход, держит последний;
-     ушёл курсор — сразу снова покой с 1-го кадра (у каждого состояния своё имя анимации — она перезапускается) */
+  /* ---- Телефон ---- */
   .sleep__phone {
     visibility: hidden;
   }
 
   .sleep__phone-sprite {
     visibility: visible;
-    animation: phone-idle var(--phone-idle-cycle) steps(var(--phone-idle-frames), jump-none) infinite;
+    animation: phone-idle 3000ms steps(30, jump-none) infinite;
   }
 
   @container sleep style(--started: 0) {
     .sleep__call:is(:hover, :focus-visible) .sleep__phone-sprite {
-      --frames: var(--phone-hover-frames);
+      --frames: 4;
 
       background-image: url("../img/phone-hover.png");
-      animation: phone-hover var(--phone-hover-time) steps(var(--phone-hover-frames), jump-none) forwards;
+      animation: phone-hover 400ms steps(4, jump-none) forwards;
     }
   }
 
-  /* Звонок и дрожь — пока сцена запущена: пролистали выше начала — телефон замолчал, Облом успокоился */
+  /* ---- Звонок ---- */
   @container sleep style(--started: 1) {
+    .sleep__dream {
+      transition: none;
+    }
+
     .sleep__phone-sprite {
-      --frames: var(--ring-frames);
+      --frames: 10;
 
       background-image: url("../img/phone-ring.png");
-      animation: phone-ring var(--ring-cycle) steps(var(--ring-frames), jump-none) infinite;
+      animation: phone-ring 1000ms steps(10, jump-none) infinite;
     }
 
     .sleep__oblom {
       animation:
         sprite-play var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite,
-        jitter var(--jitter-time) step-end infinite;
+        jitter 100ms step-end infinite;
     }
 
     .sleep__oblom-awake,
     .sleep__bang {
-      animation: jitter var(--jitter-time) step-end infinite;
+      animation: jitter 100ms step-end infinite;
     }
   }
 
-  /* Просыпание (назад — засыпание): кадр задаёт --clock */
+  /* Кадр просыпания */
   .sleep__sprite {
     background-position: calc(100% * var(--wake-frame) / (var(--wake-frames) - 1)) 0;
   }
 
-  /* Спящий и проснувшийся меняются местами. Цикл сна снят, чтобы после засыпания пойти с 1-го кадра */
   @container scene style(--awake: 1) {
+    .sleep__dream {
+      opacity: 0;
+    }
+
     .sleep__oblom,
     .sleep__zzz {
       visibility: hidden;
@@ -280,44 +231,39 @@
     }
   }
 
-  /* Проснулся: циклы поверх прохода. Последний кадр прохода = первый кадр цикла */
   @container scene style(--shaking: 1) {
     .sleep__oblom-awake-sprite {
-      animation: oblom-shake var(--wake-time) steps(var(--wake-frames), jump-none) infinite;
+      animation: oblom-shake 1200ms steps(12, jump-none) infinite;
     }
 
     .sleep__bang-sprite {
-      animation: oblom-bang var(--wake-time) steps(var(--wake-frames), jump-none) infinite;
+      animation: oblom-bang 1200ms steps(12, jump-none) infinite;
     }
   }
 
-  /* Экран уезжает вверх — лучи звезды видны и ниже его края */
+  /* ---- Вспышка ---- */
+  /* Экран уезжает — лучи видны и ниже его края */
   .sleep__screen {
     overflow: clip visible;
   }
 
-  /* Отдача: Облом вылетает — звезда с логотипом вздрагивает (2–14svh после того, как экран поехал) */
-  .sleep__stage,
+  /* Облом вылетает — звезда вздрагивает */
+  .sleep__screen .sleep__stage,
   .sleep__title {
     animation: flash-recoil linear;
     animation-timeline: --sleep;
     animation-range: exit 2% exit 14%;
   }
 
-  .sleep__title .sleep__stage {
-    animation: none; /* уже вздрагивает вместе со слоем */
-  }
-
-  /* Вспышка и логотип: проход по --flash-pos, дальше — циклы */
   .sleep__flash {
-    background-position: calc(100% * var(--flash-frame) / (var(--flash-in-frames) - 1)) 0;
+    background-position: calc(100% * var(--flash-frame) / (var(--flash-frames) - 1)) 0;
   }
 
-  /* Логотип — той же величины, что жёлтая середина звезды в этом кадре (её ширина / 69 клеток).
-     В кадрах 1–3 середины ещё нет или она меньше надписи — логотипа не видно */
-  @container scene style(--flash-frame: 0) { .sleep__logo { visibility: hidden; } }
-  @container scene style(--flash-frame: 1) { .sleep__logo { visibility: hidden; } }
-  @container scene style(--flash-frame: 2) { .sleep__logo { visibility: hidden; } }
+  /* Логотип растёт вместе со звездой */
+  @container scene style(--flash-frame: 0) or style(--flash-frame: 1) or style(--flash-frame: 2) {
+    .sleep__logo { visibility: hidden; }
+  }
+
   @container scene style(--flash-frame: 3) { .sleep__logo { scale: 68%; } }
   @container scene style(--flash-frame: 4) { .sleep__logo { scale: 91%; } }
   @container scene style(--flash-frame: 5) { .sleep__logo { scale: 107%; } }
@@ -331,16 +277,24 @@
     }
 
     .sleep__logo {
-      animation: logo-breathe var(--sprite-cycle) step-end infinite;
+      animation: logo-breathe var(--sprite-cycle) steps(2) infinite;
     }
   }
 }
 
-/* Вспышка закрыла сцену — прячем её. В конце файла: важнее всех показов выше */
+/* Звезда закрыла сцену — прячем предметы. В конце: это важнее всех показов выше */
 @container scene style(--covered: 1) {
   :is(.sleep__nightstand, .sleep__phone, .sleep__phone-sprite, .sleep__sofa, .sleep__oblom-awake, .sleep__bang) {
     visibility: hidden;
   }
+}
+
+@keyframes sleep-start {
+  from, to { --started: 1; }
+}
+
+@keyframes flash-start {
+  from, to { --flash-on: 1; }
 }
 
 @keyframes hurry-start {
@@ -352,104 +306,70 @@
   50% { scale: 104%; }
 }
 
-@keyframes flash-start {
-  from, to { --flash-on: 1; }
-}
-
-/* Флажок звонка: пока скролл внутри диапазона и ниже него */
-@keyframes sleep-start {
-  from, to { --started: 1; }
-}
-
-/* Проигрыш спрайта с первого кадра до последнего */
 @keyframes sprite-play {
-  from { background-position: 0 0; }
   to { background-position: 100% 0; }
 }
 
-/* Бабл сна: проявляется снизу, плывёт вверх с лёгким сносом вбок (--drift, px кадра), наверху тает и чуть расплывается */
-@keyframes dream-rise {
-  0% { translate: 0 calc(24 * var(--unit)); scale: 90%; opacity: 0; }
-  8% { translate: calc(var(--drift) * 20 / 100 * var(--unit)) calc(12 * var(--unit)); scale: 100%; opacity: 1; }
-  33% { translate: calc(var(--drift) * 70 / 100 * var(--unit)) calc(-28 * var(--unit)); scale: 100%; opacity: 1; }
-  50%, 100% { translate: calc(var(--drift) * var(--unit)) calc(-56 * var(--unit)); scale: 108%; opacity: 0; } /* дальше пауза */
-}
-
-
-/* Цикл flash-loop: 24 кадра по 100 мс — логотип дышит вместе со звездой */
-@keyframes logo-breathe {
-  0% { visibility: visible; scale: 100%; } /* кадр 1: 69 */
-  4% { visibility: visible; scale: 103%; } /* кадр 2: 71 */
-  8% { visibility: visible; scale: 103%; } /* кадр 3: 71 */
-  12% { visibility: visible; scale: 103%; } /* кадр 4: 71 */
-  17% { visibility: visible; scale: 103%; } /* кадр 5: 71 */
-  21% { visibility: visible; scale: 100%; } /* кадр 6: 69 */
-  25% { visibility: visible; scale: 100%; } /* кадр 7: 69 */
-  29% { visibility: visible; scale: 97%; } /* кадр 8: 67 */
-  33% { visibility: visible; scale: 97%; } /* кадр 9: 67 */
-  38% { visibility: visible; scale: 96%; } /* кадр 10: 66 */
-  42% { visibility: visible; scale: 97%; } /* кадр 11: 67 */
-  46% { visibility: visible; scale: 99%; } /* кадр 12: 68 */
-  50% { visibility: visible; scale: 100%; } /* кадр 13: 69 */
-  54% { visibility: visible; scale: 100%; } /* кадр 14: 69 */
-  58% { visibility: visible; scale: 100%; } /* кадр 15: 69 */
-  62% { visibility: visible; scale: 100%; } /* кадр 16: 69 */
-  67% { visibility: visible; scale: 99%; } /* кадр 17: 68 */
-  71% { visibility: visible; scale: 97%; } /* кадр 18: 67 */
-  75% { visibility: visible; scale: 96%; } /* кадр 19: 66 */
-  79% { visibility: visible; scale: 94%; } /* кадр 20: 65 */
-  83% { visibility: visible; scale: 93%; } /* кадр 21: 64 */
-  88% { visibility: visible; scale: 93%; } /* кадр 22: 64 */
-  92% { visibility: visible; scale: 96%; } /* кадр 23: 66 */
-  96% { visibility: visible; scale: 97%; } /* кадр 24: 67 */
-  100% { visibility: visible; scale: 100%; }
-}
-
-/* Состояния телефона: кадры те же, что у sprite-play, но имя своё — смена состояния запускает с 1-го кадра */
+/* То же для телефона. Имена разные, чтобы каждое состояние начиналось с первого кадра */
 @keyframes phone-idle {
-  from { background-position: 0 0; }
   to { background-position: 100% 0; }
 }
 
 @keyframes phone-hover {
-  from { background-position: 0 0; }
   to { background-position: 100% 0; }
 }
 
 @keyframes phone-ring {
+  to { background-position: 100% 0; }
+}
+
+/* Половину круга бабл летит, половину его нет */
+@keyframes dream-rise {
+  0% { translate: 0 calc(24 * var(--unit)); scale: 90%; opacity: 0; }
+  8% { translate: calc(var(--drift) * 20 / 100 * var(--unit)) calc(12 * var(--unit)); scale: 100%; opacity: 1; }
+  33% { translate: calc(var(--drift) * 70 / 100 * var(--unit)) calc(-28 * var(--unit)); scale: 100%; opacity: 1; }
+  50%, 100% { translate: calc(var(--drift) * var(--unit)) calc(-56 * var(--unit)); scale: 108%; opacity: 0; }
+}
+
+@keyframes jitter {
+  0% { translate: 0 0; }
+  50% { translate: 0 calc(-1 * round(3 * var(--unit), var(--dot))); }
+}
+
+@keyframes oblom-shake {
+  from, to { --sheet: url("../img/oblom-shake.png"); }
   from { background-position: 0 0; }
   to { background-position: 100% 0; }
 }
 
-/* Дрожание Облома (и «!») — еле заметное, только вверх-вниз на полпикселя спрайта (3 px макета, целые px экрана),
-   ровно каждые 50 мс. Начинается с первого звонка (0 мс) у спящего и продолжается у проснувшегося:
-   период один и тот же, отсчёт от запуска у всех — подмена спящего на проснувшегося без сбоя такта */
-@keyframes jitter {
-  0% { translate: 0 0; }
-  50% { translate: 0 calc(-1 * var(--jitter-step)); }
-}
-
-/* Циклы после просыпания: свой спрайт внутри обёртки */
-@keyframes oblom-shake {
-  from { --sheet: url("../img/oblom-shake.png"); background-position: 0 0; }
-  to { --sheet: url("../img/oblom-shake.png"); background-position: 100% 0; }
-}
-
 @keyframes oblom-bang {
-  from { --sheet: url("../img/oblom-bang.png"); background-position: 0 0; }
-  to { --sheet: url("../img/oblom-bang.png"); background-position: 100% 0; }
+  from, to { --sheet: url("../img/oblom-bang.png"); }
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
 }
 
-/* У цикла вспышки 24 кадра, у появления — 9: размер полосы кадров тоже свой */
 @keyframes flash-loop {
-  from {
-    --sheet: var(--flash-loop-image);
-    background-size: calc(var(--sprite-frames) * 100%) 100%;
-    background-position: 0 0;
-  }
-  to {
-    --sheet: var(--flash-loop-image);
-    background-size: calc(var(--sprite-frames) * 100%) 100%;
-    background-position: 100% 0;
-  }
+  from, to { --sheet: var(--flash-loop-image); background-size: calc(var(--sprite-frames) * 100%) 100%; }
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+
+/* Логотип дышит вместе со звездой */
+@keyframes logo-breathe {
+  0% { scale: 100%; }
+  4%, 17% { scale: 103%; }
+  21%, 25% { scale: 100%; }
+  29%, 33% { scale: 97%; }
+  38% { scale: 96%; }
+  42% { scale: 97%; }
+  46% { scale: 99%; }
+  50%, 62% { scale: 100%; }
+  67% { scale: 99%; }
+  71% { scale: 97%; }
+  75% { scale: 96%; }
+  79% { scale: 94%; }
+  83%, 88% { scale: 93%; }
+  92% { scale: 96%; }
+  96% { scale: 97%; }
+  100% { scale: 100%; }
 }

@@ -1,0 +1,261 @@
+/* Отлёт и возвращение, svh от появления экрана полёта:
+
+   160–280    экран криков стоит на месте
+   280–420    отлетаем: Облом отстаёт и хмурится, с краёв заезжают штрихи, кнопки уходят
+   420–510    летит вдали и злится
+   510–760    возвращается по дуге и плавно тормозит
+   680–750    сверху съезжает новый призыв
+   760        поверх встаёт экран подушек, картинка та же
+
+   Скролл и снимок — в arrive-motion.css.
+   Без движения подушки — просто следующий экран */
+
+/* Поза: 0 — обычный полёт, 1–16 — отстаёт и догоняет */
+@property --live-lag { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --away-pose { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --live-lag-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
+@property --away-drawn { syntax: "<number>"; inherits: true; initial-value: 100; }
+
+/* Насколько отлетели и насколько нырнул Облом */
+@property --live-away { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --live-away-y { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --away-y { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* Призывы: 0 — первый на месте, 1 — ушёл, 2 — второй на месте */
+@property --live-page { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --away-page { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* 1 — экран подушек на месте */
+@property --pillows-here { syntax: "<integer>"; inherits: true; initial-value: 1; }
+
+@supports (view-timeline: --arrive block) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* ---- Призыв и кнопки уходят: верхние — вверх, нижние — вниз ---- */
+    .arrive :is(.flight__hint, .shout--3) {
+      translate: 0 calc(-100svh * var(--away-page));
+    }
+
+    .arrive :is(.shout--1, .shout--2, .shout--4) {
+      translate: 0 calc(100svh * var(--away-page));
+    }
+
+    /* На телефоне четвёртая кнопка сверху */
+    @media (orientation: portrait) and (width < 768px) {
+      .arrive .shout--4 {
+        translate: 0 calc(-100svh * var(--away-page));
+      }
+    }
+
+    .arrive__hint {
+      display: block;
+      opacity: clamp(0, (var(--away-page) - 1) * 100, 1); /* пока не поехал — его нет */
+      translate: 0 calc(-20svh * (2 - var(--away-page)));
+    }
+
+    /* ---- Отлёт ---- */
+    .flight__away {
+      animation: wind-frames var(--sprite-cycle) steps(var(--sprite-frames), jump-none) infinite;
+    }
+
+    @container arrive not style(--away: 0) {
+      .flight__away {
+        visibility: visible;
+      }
+    }
+
+    @container arrive not style(--away-pose: 0) {
+      .arrive .flight__oblom {
+        --pose-frames: 96;
+      }
+
+      .arrive .oblom__body {
+        --pose-sheet: url("../img/oblom-lag.png?v=5");
+      }
+
+      .arrive .oblom__trail {
+        --pose-sheet: url("../img/oblom-trail-lag.png?v=4");
+      }
+    }
+
+    /* ---- Бросили подушки и листаем вверх — они падают с Облома, вниз — возвращаются ---- */
+    @container style(--pillows-over: 0) {
+      .arrive .pillows__pillow {
+        animation: var(--pillow-fall, none) steps(2) reverse both;
+        animation-timeline: --arrive;
+        animation-range: cover 700svh cover 760svh;
+      }
+
+      .poster:has(.pillows__aim :checked) .arrive .pillows__pillow--1 { --pillow-fall: pillows-off-1; }
+      .poster:has(:is(#pillow-2, #pillow-3):checked) .arrive .pillows__pillow--2 { --pillow-fall: pillows-off-2; }
+      .poster:has(#pillow-3:checked) .arrive .pillows__pillow--3 { --pillow-fall: pillows-off-3; }
+    }
+
+    /* ---- Экран подушек поверх экрана полёта ---- */
+    .pillows {
+      container-name: pillows;
+      height: 520svh;
+      margin-top: -100svh;
+      view-timeline: --pillows block;
+      animation:
+        flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite,
+        shutter 50ms step-end infinite,
+        pillows-here step-end both,
+        door-depart linear both,
+        door-here step-end both,
+        door-scene step-end both;
+      animation-timeline: auto, auto, --pillows, --pillows, --pillows, --pillows;
+      animation-range:
+        normal,
+        normal,
+        cover 0svh cover 100svh,
+        cover 280svh cover 400svh,
+        cover 280svh cover 400svh,
+        cover 460svh cover 470svh;
+    }
+
+    /* Ещё не на месте — не видно и не нажать */
+    @container pillows style(--pillows-here: 0) {
+      .pillows__view {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .pillows__aims {
+        clip-path: inset(50%);
+      }
+
+      .pillows__aim--1,
+      .pillows__aim--1::before {
+        animation: none;
+      }
+    }
+
+    /* На месте — плавно загорается первый столбец, из угла выезжает подушка */
+    @container pillows style(--pillows-here: 1) {
+      .pillows:not(:has(.pillows__aim :checked)) {
+        .pillows__aim--1 {
+          visibility: hidden;
+          animation:
+            pillows-aim-show 1ms 300ms forwards,
+            pillows-aim-in 500ms steps(10) 300ms,
+            pillows-blink 600ms step-end 800ms infinite;
+        }
+
+        .pillows__aim--1::before {
+          animation:
+            pillows-peek-in 600ms steps(3) 300ms backwards,
+            pillows-peek 2400ms steps(2) 900ms infinite;
+        }
+      }
+    }
+
+    /* Стряхнул подушки — призыв пропадает, а после паузы возвращается */
+    .pillows:has(#pillow-3:checked) .flight__hint,
+    .poster:has(#pillow-3:checked) .arrive__hint {
+      animation:
+        hint-vanish 200ms step-end 4500ms forwards,
+        hint-return 200ms step-end calc(4700ms + var(--repeat-pause)) forwards;
+    }
+  }
+}
+
+/* ---- Отлёт ---- */
+@keyframes away-camera {
+  0% { --live-away: 0; }
+  4% { --live-away: 4; }
+  8% { --live-away: 13; }
+  13% { --live-away: 25; }
+  17% { --live-away: 37; }
+  21% { --live-away: 48; }
+  25% { --live-away: 58; }
+  30% { --live-away: 72; }
+  34% { --live-away: 82; }
+  38% { --live-away: 88; }
+  42% { --live-away: 92; }
+  49% { --live-away: 89; }
+  55% { --live-away: 82; }
+  61% { --live-away: 86; }
+  65% { --live-away: 92; }
+  69%, 100% { --live-away: 100; }
+}
+
+@keyframes away-page {
+  from { --live-page: 0; }
+  to { --live-page: 1; }
+}
+
+@keyframes away-page-next {
+  0% { --live-page: 1; animation-timing-function: ease-out; }
+  100% { --live-page: 2; }
+}
+
+@keyframes away-pose {
+  0% { --live-lag: 0; --live-lag-drawn: 100; }
+  2% { --live-lag: 1; --live-lag-drawn: 94; }
+  9% { --live-lag: 2; --live-lag-drawn: 84; }
+  16% { --live-lag: 3; --live-lag-drawn: 74; }
+  25% { --live-lag: 4; --live-lag-drawn: 66; }
+  34% { --live-lag: 5; --live-lag-drawn: 61; }
+  63%, 100% { --live-lag: 6; --live-lag-drawn: 59; }
+}
+
+/* ---- Возвращение: быстрее всего на трети пути, дальше всё медленнее ---- */
+@keyframes away-return {
+  0% { --live-away: 100; --live-away-y: 0; }
+  4% { --live-away: 99; --live-away-y: 10; }
+  8% { --live-away: 97; --live-away-y: 21; }
+  12% { --live-away: 92; --live-away-y: 37; }
+  16% { --live-away: 86; --live-away-y: 47; }
+  20% { --live-away: 78; --live-away-y: 55; }
+  24% { --live-away: 70; --live-away-y: 59; }
+  28% { --live-away: 61; --live-away-y: 60; }
+  32% { --live-away: 53; --live-away-y: 59; }
+  36% { --live-away: 45; --live-away-y: 55; }
+  40% { --live-away: 37; --live-away-y: 50; }
+  44% { --live-away: 31; --live-away-y: 44; }
+  48% { --live-away: 25; --live-away-y: 39; }
+  52% { --live-away: 20; --live-away-y: 32; }
+  56% { --live-away: 15; --live-away-y: 26; }
+  60% { --live-away: 11; --live-away-y: 21; }
+  64% { --live-away: 8; --live-away-y: 17; }
+  68% { --live-away: 6; --live-away-y: 13; }
+  72% { --live-away: 4; --live-away-y: 9; }
+  76% { --live-away: 2; --live-away-y: 6; }
+  80% { --live-away: 1; --live-away-y: 4; }
+  84% { --live-away: 1; --live-away-y: 2; }
+  88% { --live-away: 0; --live-away-y: 1; }
+  92%, 100% { --live-away: 0; --live-away-y: 0; }
+}
+
+@keyframes away-return-pose {
+  0% { --live-lag: 7; --live-lag-drawn: 58; }
+  7% { --live-lag: 8; --live-lag-drawn: 59; }
+  12% { --live-lag: 9; --live-lag-drawn: 61; }
+  17% { --live-lag: 10; --live-lag-drawn: 64; }
+  23% { --live-lag: 11; --live-lag-drawn: 68; }
+  30% { --live-lag: 12; --live-lag-drawn: 74; }
+  38% { --live-lag: 13; --live-lag-drawn: 81; }
+  49% { --live-lag: 14; --live-lag-drawn: 89; }
+  60% { --live-lag: 15; --live-lag-drawn: 96; }
+  75% { --live-lag: 16; --live-lag-drawn: 99; }
+  89%, 100% { --live-lag: 0; --live-lag-drawn: 100; }
+}
+
+/* ---- Экран подушек ---- */
+@keyframes pillows-here {
+  0% { --pillows-here: 0; }
+  100% { --pillows-here: 1; }
+}
+
+@keyframes pillows-aim-in {
+  from { background-color: transparent; }
+  to { background-color: rgb(255 0 0 / 30%); }
+}
+
+@keyframes pillows-peek-in {
+  0% { --peek: -90; }
+  25% { --peek: -30; }
+  50% { --peek: 10; }
+  75% { --peek: 26; }
+  100% { --peek: 30; }
+}

@@ -1,13 +1,11 @@
-/* Бабл — чёрная ступенчатая плашка с жёлтым курсивом. Общий: сны в сцене сна и «крики» в полёте */
+/* Бабл: чёрная ступенчатая плашка с жёлтым курсивом. Общий для снов и криков */
 
-/* Бабл (Figma «Frame 427319366»): чёрный ступенчатый «крест» высотой 58, ступенька 11 × 7,
-   ширина — по тексту (поля 16). Жёлтая обводка 7 той же формы — чтобы читался поверх Облома */
 .bubble {
-  --outline: 7;
-  --notch-x: 11;
+  --outline: 7; /* жёлтая обводка */
+  --notch-x: 11; /* ступенька */
   --notch-y: 7;
 
-  /* Масштаб к макету Figma в процентах: задаёт место, где бабл стоит (--bubble-zoom), по умолчанию 100 */
+  /* Масштаб в процентах задаёт место, где бабл стоит */
   --bubble-px: calc(var(--px) * var(--bubble-zoom, 100) / 100);
 
   display: grid;
@@ -16,7 +14,7 @@
   padding-inline: calc(16 * var(--bubble-px));
 }
 
-/* Плашка с обводкой — слой под текстом, на обводку шире бабла (100 % слоя = бабл + 2 обводки) */
+/* Плашка под текстом: чёрный крест на жёлтом кресте побольше */
 .bubble::before {
   --o: calc(2 * var(--outline) * var(--bubble-px));
   --nx: calc(2 * var(--notch-x) * var(--bubble-px));
@@ -25,25 +23,22 @@
   content: "";
   grid-area: 1 / 1;
   place-self: stretch;
-  margin: calc(var(--outline) * var(--bubble-px) * -1);
-  margin-inline: calc((var(--outline) + 16) * var(--bubble-px) * -1);
+  margin: calc(-1 * var(--outline) * var(--bubble-px)) calc(-1 * (var(--outline) + 16) * var(--bubble-px));
   background:
     linear-gradient(var(--c-black) 0 0) center / calc(100% - var(--o) - var(--nx)) calc(100% - var(--o)),
     linear-gradient(var(--c-black) 0 0) center / calc(100% - var(--o)) calc(100% - var(--o) - var(--ny)),
     linear-gradient(var(--c-yellow) 0 0) center / calc(100% - var(--nx)) 100%,
     linear-gradient(var(--c-yellow) 0 0) center / 100% calc(100% - var(--ny));
   background-repeat: no-repeat;
-  /* Кадр 0: плашка разворачивается от левого края */
-  transform-origin: 0 50%;
+  transform-origin: 0 50%; /* разворачивается от левого края */
 }
 
-/* Текст: Inter Italic 43 (как в Figma — прямой с наклоном 10°); в макете строка на 3 выше центра (отступ снизу 6) */
 .bubble__text {
   grid-area: 1 / 1;
   margin-bottom: calc(6 * var(--bubble-px));
   color: var(--c-yellow);
   font: 400 calc(43 * var(--bubble-px)) / 1.2 var(--font-shout);
-  transform: skewX(-10deg); /* курсив как в Figma: наклонённое прямое Inter, а не курсив Inter 4 */
   letter-spacing: -0.07em;
   white-space: pre;
+  transform: skewX(-10deg); /* курсив как в макете: наклонённый прямой */
 }

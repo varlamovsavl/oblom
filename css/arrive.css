@@ -1,6 +1,5 @@
-/* Вылет Облома из вспышки: раскладка первого экрана полёта.
-   Обёртка .arrive__view приклеена; линии обрезает .flight__screen, а Облом и кнопки лежат рядом с ним —
-   поэтому Облом виден и выше экрана, поверх вспышки. Движение — в arrive-motion.css */
+/* Вылет из вспышки: раскладка. Линии обрезает .flight__screen, а Облом лежит рядом —
+   поэтому он виден и выше экрана, под звездой. Движение — в arrive-motion.css */
 
 .arrive__view {
   position: sticky;
@@ -8,53 +7,45 @@
   display: grid;
   grid-template: 100% / 100%;
   height: 100svh;
+  overflow-x: clip;
 }
 
 .arrive .flight__screen {
   grid-area: 1 / 1;
 }
 
-/* Встречный воздух вылета: тот же круг линий, что в обычном полёте (flight.css), но точка схода ещё не за спиной.
-   Лист: 24 кадра в ряд, 9 стадий поворота сверху вниз; показывает arrive-motion.css */
+/* Встречный воздух: 24 кадра в ряд, 9 стадий поворота сверху вниз */
 .arrive__wind {
   grid-area: 1 / 1;
   place-self: center;
   width: calc(var(--lines-cols) * var(--lines-cell));
   height: calc(var(--lines-rows) * var(--lines-cell));
-  background: url("../img/oblom-wind.png") 0 0 / calc(var(--sprite-frames) * 100%) 900% no-repeat;
+  background: url("../img/oblom-wind.png?v=2") 0 0 / calc(var(--sprite-frames) * 100%) 900% no-repeat;
   image-rendering: pixelated;
   pointer-events: none;
   visibility: hidden;
 }
 
-/* Телефон: круг линий стоит на боку — для него свой вертикальный лист */
-@media (width < 768px) {
+/* Телефон: свой вертикальный лист */
+@media (orientation: portrait) and (width < 768px) {
   .arrive__wind {
     width: calc(var(--lines-rows) * var(--lines-cell));
     height: calc(var(--lines-cols) * var(--lines-cell));
-    background-image: url("../img/oblom-wind-tall.png");
+    background-image: url("../img/oblom-wind-tall.png?v=2");
   }
 }
 
-/* Масштаб вылета — от центра тела: клетка (16, 34) спрайта 33 × 58 */
+/* 12 поз вылета по 6 кадров */
 .arrive .flight__oblom {
-  transform-origin: 48% 59%;
-}
+  --pose-frames: 72;
 
-/* Позы вылета (42 кадра: 7 поз × 6) — отдельный слой в .oblom__body и .oblom__trail; показывает arrive-motion.css */
-.arrive :is(.oblom__body, .oblom__trail) {
-  --arrive-frames: 42;
+  transform-origin: 48% 59%; /* центр тела */
 }
 
 .arrive .oblom__body {
-  --arrive-image: url("../img/oblom-arrive.png");
+  --pose-sheet: url("../img/oblom-arrive.png?v=2");
 }
 
-/* След вылета выше обычного — под хвост кометы: верх на −481 от угла Облома, а не на 26 */
 .arrive .oblom__trail {
-  --arrive-image: url("../img/oblom-trail-arrive.png");
-  --arrive-trail-height: 975;
-  --arrive-trail-top: -481;
-  --arrive-top: calc((var(--arrive-trail-top) - var(--trail-top)) * var(--unit));
-  --arrive-height: calc(var(--arrive-trail-height) * var(--unit));
+  --pose-sheet: url("../img/oblom-trail-arrive.png?v=2");
 }

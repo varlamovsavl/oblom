@@ -1,0 +1,101 @@
+/* Картинки, которые появятся позже: грузим заранее, чтобы спрайты не мигали.
+   Номер ?v — такой же, как там, где картинка используется */
+body {
+  /* Свои для каждого экрана */
+  --preload-screen:
+    url("../img/flash-in.png"),
+    url("../img/flash-loop.png"),
+    url("../img/flash-fired-in.png"),
+    url("../img/flash-fired-loop.png"),
+    url("../img/oblom-wind.png?v=2");
+
+  /* Курсор-подушка: только с мышью */
+  --preload-hand: none;
+}
+
+@media (orientation: portrait) {
+  body {
+    --preload-screen:
+      url("../img/flash-tall-in.png"),
+      url("../img/flash-tall-loop.png"),
+      url("../img/flash-fired-tablet-in.png"),
+      url("../img/flash-fired-tablet-loop.png"),
+      url("../img/oblom-wind.png?v=2");
+  }
+}
+
+@media (orientation: portrait) and (width < 768px) {
+  body {
+    --preload-screen:
+      url("../img/flash-tall-in.png"),
+      url("../img/flash-tall-loop.png"),
+      url("../img/flash-fired-tall-in.png?v=2"),
+      url("../img/flash-fired-tall-loop.png?v=2"),
+      url("../img/oblom-wind-tall.png?v=2");
+  }
+}
+
+@media (hover: hover) {
+  body {
+    --preload-hand:
+      url("../img/pillow-hand-1.png?v=3"),
+      url("../img/pillow-hand-2.png?v=3"),
+      url("../img/pillow-hand-3.png?v=3");
+  }
+}
+
+@media (hover: hover) and (color-gamut: p3) {
+  body {
+    --preload-hand:
+      url("../img/pillow-hand-p3-1.png?v=3"),
+      url("../img/pillow-hand-p3-2.png?v=3"),
+      url("../img/pillow-hand-p3-3.png?v=3");
+  }
+}
+
+body::after {
+  content: "";
+  position: absolute;
+  visibility: hidden;
+  background-image:
+    var(--preload-screen),
+    var(--preload-hand),
+    url("../img/phone-idle.png"),
+    url("../img/phone-hover.png"),
+    url("../img/phone-ring.png"),
+    url("../img/oblom-wake.png"),
+    url("../img/oblom-shake.png"),
+    url("../img/oblom-zzz-bang.png"),
+    url("../img/oblom-bang.png"),
+    url("../img/oblom-dodge-low-left.png"),
+    url("../img/oblom-trail-dodge-low-left.png"),
+    url("../img/oblom-sparks-dodge-low-left.png"),
+    url("../img/oblom-dodge-snake.png"),
+    url("../img/oblom-dodge-orbit.png"),
+    url("../img/oblom-trail-dodge-snake.png"),
+    url("../img/oblom-trail-dodge-orbit.png"),
+    url("../img/oblom-sparks-dodge-snake.png"),
+    url("../img/oblom-sparks-dodge-orbit.png"),
+    url("../img/oblom-dodge-high-right.png"),
+    url("../img/oblom-trail-dodge-high-right.png"),
+    url("../img/oblom-sparks-dodge-high-right.png"),
+    url("../img/oblom-arrive.png?v=2"),
+    url("../img/oblom-trail-arrive.png?v=2"),
+    url("../img/oblom-away.png?v=2"),
+    url("../img/oblom-lag.png?v=5"),
+    url("../img/oblom-trail-lag.png?v=4"),
+    url("../img/oblom-depart.png"),
+    url("../img/oblom-trail-depart.png"),
+    url("../img/door-close.png?v=4"),
+    url("../img/door-slam.png?v=2"),
+    url("../img/oblom-dive.png?v=8"),
+    url("../img/oblom-dive-trail.png?v=13"),
+    url("../img/oblom-fall.png?v=4"),
+    url("../img/oblom-fall-trail.png"),
+    url("../img/oblom-boxed.png?v=7"),
+    url("../img/oblom-boxed-trail.png?v=3"),
+    url("../img/oblom-fall-lines.png"),
+    url("../img/box-nudge.png?v=4"),
+    url("../img/box-peek.png?v=4"),
+    url("../img/box-burst.png?v=4");
+}

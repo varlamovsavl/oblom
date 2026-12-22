@@ -1,0 +1,291 @@
+/* Отлёт к двери и удар, svh от появления экрана подушек:
+
+   100–280    экран подушек стоит на месте, можно бросать
+   280–400    отлетаем: Облом уменьшается и злится, фон краснеет, след желтеет,
+              с середины пути вылетаем спиной через дверь
+   385        дверь сама закрывается; под курсором приоткрывается
+   470        начинается сцена: дальше она доигрывает сама (или клик по двери)
+
+   Сцена — 72 кадра по 50 мс, мс:
+   0–1000     дверь выбита, бьётся о стену
+   700–1500   камера падает за Обломом, дверь уезжает вверх (Облом и коробка — в box-motion.css)
+
+   Листаем вверх — сцена быстро отматывается, дверь распахивается, летим обратно.
+   Без движения дверь — отдельный экран под подушками */
+
+/* Насколько отлетели: 0 — у Облома, 100 — за дверью. --depart — снимок, 20 раз в секунду */
+@property --live-depart { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --depart { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* Дверь: почти на месте → закрывается сама → закрылась */
+@property --door-here { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --door-auto { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --door-closed { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+/* Сцена: началась, часы, кадр. Кадр отдельно: пока часы идут, Chrome не видит их в @container */
+@property --scene-on { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --scene-clock { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --scene { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+@supports (view-timeline: --pillows block) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pillows__view {
+      --depart-turn: clamp(0%, (var(--depart) - 4) * 5% / 2, 100%); /* насколько покраснел фон */
+      --door-zoom: calc(60 / max(var(--depart) - 40, 5)); /* пока не вылетели, дверь огромная — за краями экрана */
+
+      position: sticky;
+      top: 0;
+      display: grid;
+      grid-template: 100% / 100%;
+      height: 100svh;
+      overflow: clip;
+      background: var(--c-yellow);
+      transition: var(--door-clock, --door-auto 0s);
+    }
+
+    .pillows__view > * {
+      grid-area: 1 / 1;
+    }
+
+    /* ---- Снимок скролла, как в arrive-motion.css ---- */
+    .pillows .flight__camera {
+      --depart: var(--live-depart);
+
+      transition: none;
+    }
+
+    @container style(--shutter: 0) {
+      .pillows .flight__camera {
+        transition: --depart 0s 1000s;
+      }
+    }
+
+    @container style(--shutter: 1) {
+      .pillows__view {
+        transition: --depart 0s 1000s, var(--door-clock, --door-auto 0s);
+      }
+    }
+
+    /* ---- Отлёт: 8 поз, 1–4 хмурится, 5–8 злится ---- */
+    .pillows .flight__oblom {
+      --pose: round(up, var(--depart) * 8 / 100, 1);
+      --pose-drawn: calc(100 / (1 + (var(--pose) - 1 / 2) * var(--depart-far) / 800));
+      --pose-frames: 48;
+    }
+
+    .pillows .oblom__body {
+      --pose-sheet: url("../img/oblom-depart.png");
+    }
+
+    .pillows .oblom__trail {
+      --pose-sheet: url("../img/oblom-trail-depart.png");
+    }
+
+    .pillows .flight__hint {
+      translate: 0 calc(-2svh * var(--depart));
+    }
+
+    @container not style(--depart: 0) {
+      /* Облома видно только в проёме; 1px — чтобы не было щелей у рамы */
+      .pillows .flight__screen {
+        background: color-mix(in srgb, var(--c-red) var(--depart-turn), var(--c-yellow));
+        clip-path: inset(
+          calc(50% - 38 * var(--door-cell) * var(--door-zoom) - 1px)
+          calc(50% - 22 * var(--door-cell) * var(--door-zoom) - 1px)
+        );
+      }
+
+      .pillows .flight__away {
+        --away-size: calc(104 / (40 + 150 * var(--depart) / 100));
+
+        visibility: visible;
+      }
+
+      .pillows__aims {
+        clip-path: inset(50%);
+      }
+
+      /* Красный след на красном не виден: тает и проявляется жёлтым */
+      .pillows .oblom__trail {
+        --turn: clamp(0, (var(--depart) - 4) / 40, 1);
+
+        opacity: calc(max(1 - 2 * var(--turn), 2 * var(--turn) - 1) / max(var(--turn), 1 - var(--turn)));
+      }
+
+      .pillows .oblom__trail,
+      .pillows .oblom__trail::before,
+      .pillows .oblom__trail::after {
+        background-position-y: calc(100% * round(var(--turn), 1));
+      }
+
+      .pillows .oblom__trail::before {
+        background-size: 4800% 200%;
+      }
+    }
+
+    /* ---- Дверь ---- */
+    @container pillows style(--door-here: 1) {
+      .pillows__view {
+        --door-auto: 1;
+        --door-closed: 1;
+        --door-clock: --door-auto 1ms 200ms, --door-closed 1ms 1500ms;
+      }
+    }
+
+    /* Пока не полетели, двери нет — иначе она ловит нажатия по столбцам */
+    .door {
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    @container not style(--depart: 0) {
+      .door {
+        visibility: visible;
+      }
+    }
+
+    .door .door__panel {
+      --door-sheet: url("../img/door-close.png?v=4");
+      --door-frames: 18;
+      --door-frame: 0;
+
+      cursor: auto;
+      scale: var(--door-zoom);
+      transition: --door-frame 500ms steps(5);
+    }
+
+    @container style(--door-auto: 1) {
+      .door .door__panel {
+        --door-frame: 13;
+
+        transition: --door-frame 1300ms steps(13, jump-start);
+      }
+    }
+
+    @container style(--door-closed: 1) {
+      .door .door__panel {
+        cursor: pointer;
+        pointer-events: auto;
+        transition: --door-frame 400ms steps(4, jump-start);
+      }
+
+      .pillows .door__panel:focus-visible {
+        --door-frame: 17;
+      }
+
+      @media (hover: hover) {
+        .pillows .door__panel:hover {
+          --door-frame: 17;
+        }
+      }
+    }
+
+    /* ---- Сцена. Её анимации стоят на паузе и показывают момент --scene-time ---- */
+    .door,
+    .box,
+    .fired {
+      --scene-clock: 0;
+      --scene: calc(var(--scene-clock));
+      --scene-time: calc(-50ms * var(--scene) - 1ms); /* 1 мс — чтобы не попасть на стык кадров */
+    }
+
+    /* Рывком ушли вверх — сцена не доматывается, а сразу сброшена */
+    .door,
+    .box,
+    .fired,
+    .pillows :is(.flight__screen, .flight__away) {
+      transition: none;
+    }
+
+    @container style(--door-closed: 1) {
+      /* Назад — втрое быстрее, далёкий Облом появится, когда всё отмотается */
+      .door,
+      .box,
+      .fired {
+        transition: --scene-clock 1200ms linear;
+      }
+
+      .pillows :is(.flight__screen, .flight__away) {
+        transition: visibility 0s 1200ms;
+      }
+
+      @container pillows style(--scene-on: 1) {
+        .door,
+        .box,
+        .fired {
+          --scene-clock: 72;
+
+          transition: --scene-clock 3600ms linear;
+        }
+
+        .pillows :is(.flight__screen, .flight__away) {
+          visibility: hidden;
+          transition: none;
+        }
+      }
+    }
+
+    @container not style(--scene: 0) {
+      .pillows .door .door__panel {
+        --door-sheet: url("../img/door-slam.png?v=2");
+        --door-frames: 10;
+
+        outline: none;
+        pointer-events: none;
+        animation:
+          door-slam 1000ms steps(10, jump-none) var(--scene-time) both paused,
+          door-kick 400ms steps(2) var(--scene-time) paused,
+          door-leave 1000ms steps(2) calc(700ms + var(--scene-time)) forwards paused;
+      }
+    }
+  }
+}
+
+/* ---- По скроллу ---- */
+@keyframes door-depart {
+  0% { --live-depart: 0; }
+  8% { --live-depart: 1; }
+  15% { --live-depart: 4; }
+  30% { --live-depart: 14; }
+  45% { --live-depart: 27; }
+  60% { --live-depart: 46; }
+  70% { --live-depart: 62; }
+  80% { --live-depart: 81; }
+  90% { --live-depart: 95; }
+  100% { --live-depart: 100; }
+}
+
+@keyframes door-here {
+  0% { --door-here: 0; }
+  83%, 100% { --door-here: 1; }
+}
+
+@keyframes door-scene {
+  from { --scene-on: 0; }
+  to { --scene-on: 1; }
+}
+
+/* ---- В сцене ---- */
+@keyframes door-slam {
+  from { --door-frame: 0; }
+  to { --door-frame: 9; }
+}
+
+@keyframes door-kick {
+  0% { translate: calc(2 * var(--door-cell)) 0; }
+  25% { translate: calc(-2 * var(--door-cell)) 0; }
+  50% { translate: var(--door-cell) 0; }
+  75%, 100% { translate: 0 0; }
+}
+
+@keyframes door-leave {
+  0% { translate: 0 -4svh; }
+  10% { translate: 0 -17svh; }
+  20% { translate: 0 -33svh; }
+  30% { translate: 0 -51svh; }
+  40% { translate: 0 -70svh; }
+  50% { translate: 0 -90svh; }
+  60% { translate: 0 -111svh; }
+  70% { translate: 0 -133svh; }
+  80%, 100% { translate: 0 -156svh; }
+}

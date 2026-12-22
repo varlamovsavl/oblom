@@ -1,0 +1,33 @@
+/* Отлёт от Облома: тонкие штрихи по краям. Движение — в away-motion.css */
+
+/* Насколько отлетели: 0 — рядом, 100 — дальше всего */
+@property --away { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* Перспектива: размер = 100 / расстояние. Штрихи ближе к нам, поэтому сжимаются быстрее Облома */
+.flight {
+  --away-far: 72;
+  --away-near: 45;
+}
+
+.pillows {
+  --away-far: 60;
+  --away-near: 38;
+  --depart-far: 150; /* отлёт к двери (door-motion.css) */
+}
+
+/* Нарисованы в 12 размерах, как линии скорости; ряд 6 — 100 % */
+.flight__away {
+  --away-size: calc((var(--away-near) + var(--away-far)) / (var(--away-near) + var(--away-far) * var(--away) / 100));
+  --away-row: clamp(0, round(log(var(--away-size)) / log(22 / 25), 1) + 6, 11);
+
+  grid-area: 1 / 1;
+  place-self: center;
+  width: calc(var(--lines-cols) * var(--lines-cell));
+  height: calc(var(--lines-rows) * var(--lines-cell));
+  background: url("../img/oblom-away.png?v=2") 0 calc(100% * var(--away-row) / 11) / calc(var(--sprite-frames) * 100%) 1200% no-repeat;
+  rotate: calc(var(--lines-turn) - sin(var(--flight-phase) * 1turn) * var(--bank-amp) * 2 / 3);
+  scale: calc(var(--away-size) / pow(22 / 25, var(--away-row) - 6));
+  image-rendering: pixelated;
+  pointer-events: none;
+  visibility: hidden;
+}

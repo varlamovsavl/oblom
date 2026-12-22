@@ -1,50 +1,57 @@
-/* Переменные: цвета, кадр макета, спрайты.
+/* Цвета, шрифты и размеры, общие для всего плаката.
+   Все размеры — целые пиксели макета, на экран их переводит --px */
 
-   Все размеры в проекте — целые пиксели макета Figma («px макета»),
-   на экране их переводит единица --px. */
-
-/* Картинка спрайта. Анимации меняют её, а не background-image: Safari плавно перетекает
-   из картинки в картинку и размывает пиксели, а переменная меняется сразу */
-@property --sheet {
-  syntax: "*";
-  inherits: false;
-}
+/* Картинка спрайта. Через переменную она меняется сразу, без размытия в Safari */
+@property --sheet { syntax: "*"; inherits: false; }
 
 :root {
-  /* Палитра плаката — строго три цвета */
   --c-yellow: #ff0;
   --c-red: #f00;
   --c-black: #000;
 
-  /* Шрифт кнопок и баблов (в макете Inter) */
   --font-shout: Inter, Arial, sans-serif;
   --font-logo: "Oblom Sans Condensed", Arial, sans-serif;
 
-  /* Кадр макета Figma для текущего брейкпоинта, px */
+  /* Размер макета: лежачий экран */
   --frame-width: 1280;
   --frame-height: 800;
 
-  /* Один px макета на экране. Берём меньшую сторону, чтобы кадр целиком помещался в экран.
-     cqi считается от ближайшего контейнера — .poster */
+  /* Один пиксель макета на экране: макет вписан целиком */
   --px: min(100cqi / var(--frame-width), 100svh / var(--frame-height));
 
-  /* Спрайты Pixel Studio: 24 кадра в ряд, 10 кадров в секунду — цикл 2,4 секунды */
+  /* До чего округляем пиксель рисунка */
+  --dot: 1px;
+
+  /* Спрайты: 24 кадра по 100 мс */
   --sprite-frames: 24;
   --sprite-cycle: 2400ms;
 }
 
-/* Планшет: кадр макета 768 × 1024 */
-@media (width < 1024px) {
+/* Планшет и любой стоячий экран */
+@media (orientation: portrait) {
   :root {
     --frame-width: 768;
     --frame-height: 1024;
   }
 }
 
-/* Телефон: кадр макета 320 × 475 */
-@media (width < 768px) {
+/* Телефон */
+@media (orientation: portrait) and (width < 768px) {
   :root {
     --frame-width: 320;
     --frame-height: 475;
+  }
+}
+
+/* На чётких экранах округляем точнее, чтобы рисунок не менял размер */
+@media (orientation: portrait) and (resolution >= 2x) {
+  :root {
+    --dot: calc(1px / 2);
+  }
+}
+
+@media (orientation: portrait) and (resolution >= 3x) {
+  :root {
+    --dot: calc(1px / 3);
   }
 }

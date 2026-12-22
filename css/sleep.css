@@ -1,86 +1,82 @@
-/* Сон → звонок: Облом спит на диване, рядом тумбочка с телефоном.
-   Сцена — кадр макета 1280 × 800, вписанный в экран. Все предметы лежат стопкой в одной ячейке
-   и стоят на своих местах отступом от левого верхнего угла кадра.
-
-   Числа — px макета 1280 × 800 (сцена 1, Figma 1:560) или клетки спрайтов Pixel Studio.
-   Здесь — покой и состояние «после запуска» без движения (его же видят при reduced motion);
-   движение — в sleep-motion.css */
+/* Сон: Облом спит на диване, рядом телефон.
+   Предметы лежат стопкой в одной ячейке, место каждого — отступ от угла сцены.
+   Движение — в sleep-motion.css */
 
 .sleep {
-  /* Кадр сцены. Адаптив — позже, по брейкпоинт-макетам; пока кадр просто вписывается в экран */
+  /* Размер сцены и сдвиг предметов в ней */
   --scene-width: 1280;
   --scene-height: 800;
+  --scene-x: 0;
+  --scene-y: 0;
   --unit: min(100cqi / var(--scene-width), 100svh / var(--scene-height));
-  --cover-unit: max(100cqi / var(--scene-width), 100svh / var(--scene-height)); /* для того, что закрывает весь экран */
 
-  /* Путь скролла: 210svh секции − 100svh экрана = 110svh, пока экран приклеен:
-     20 — звонок, 90 — вспышка, 110 — экран поехал, вылетает Облом */
+  /* Пиксель вспышки: она закрывает весь экран */
+  --flash-cell: round(up, 11 * max(100cqi / 1280, 100svh / 800), 1px);
+
   position: relative;
   height: 210svh;
 }
 
-/* Сцена во всю секцию: экран и слой логотипа лежат стопкой. Своего слоя не создаёт (без position, z-index, transform):
-   под звездой и буквами пролетает Облом из следующей секции */
+/* Без z-index: между сценой и звездой пролетает Облом из следующей секции */
 .sleep__scene {
   display: grid;
   grid-template: 100% / 100%;
   height: 100%;
 }
 
-/* Экран и логотип приклеены к верху, пока листаем секцию */
+/* Экран и логотип стоят на месте, пока листаем секцию */
 .sleep__screen,
 .sleep__title {
   position: sticky;
   top: 0;
   display: grid;
   grid-area: 1 / 1;
-  align-self: start;
-  grid-template: 100% / 100%; /* одна ячейка ровно в экран: кадр логотипа больше экрана и не должен её раздувать */
+  grid-template: 100% / 100%;
   place-items: start;
   height: 100svh;
-  overflow: clip; /* коробка проснувшегося Облома уходит вверх за край */
+  overflow: clip;
 }
 
-/* Звезда и логотип — выше Облома */
 .sleep__title {
   z-index: 1;
   pointer-events: none;
 }
 
-/* Чуть ниже точки вспышки — сюда долистывает телефон */
+/* Сюда долистывает клик по телефону */
 .sleep__stop {
   position: absolute;
   top: 100svh;
 }
 
-/* Кадр сцены (и слой сна над ним) — по центру экрана, но с угла на целом пикселе:
-   иначе края соседних спрайтов сглаживаются и между чёрными пикселями просвечивает жёлтая щель */
+/* Сцена и сны — по центру экрана, с целого пикселя, чтобы между спрайтами не было щелей */
 .sleep__stage,
 .sleep__dream {
-  --frame-w: round(var(--scene-width) * var(--unit), 1px);
-  --frame-h: round(var(--scene-height) * var(--unit), 1px);
+  --frame-w: round(var(--scene-width) * var(--unit), var(--dot));
+  --frame-h: round(var(--scene-height) * var(--unit), var(--dot));
 
-  grid-area: 1 / 1;
   display: grid;
+  grid-area: 1 / 1;
   width: var(--frame-w);
   height: var(--frame-h);
-  margin: round(down, (100svh - var(--frame-h)) / 2, 1px) 0 0 round(down, (100cqi - var(--frame-w)) / 2, 1px);
+  margin: round(down, (100svh - var(--frame-h)) / 2, var(--dot)) 0 0 round(down, (100cqi - var(--frame-w)) / 2, var(--dot));
 }
 
 .sleep__stage {
-  grid-template: 100% / 100%; /* вспышка больше кадра — ячейка не должна раздуваться */
+  grid-template: 100% / 100%;
 }
 
-/* Предмет сцены: место (--x, --y) и размер (--cols × --rows клеток по --cell-size px макета).
-   Клетку округляем до целого пикселя экрана, чтобы пиксели рисунка были одной ширины */
+/* Предмет: место (--x, --y) и размер в пикселях рисунка (--cols × --rows) */
 .sleep__layer {
-  --cell: round(var(--cell-size) * var(--unit), 1px);
+  --cell: round(var(--cell-size) * var(--unit), var(--dot));
 
   grid-area: 1 / 1;
   place-self: start;
   width: calc(var(--cols) * var(--cell));
   height: calc(var(--rows) * var(--cell));
-  margin: round(var(--y) * var(--unit), 1px) 0 0 round(var(--x) * var(--unit), 1px); /* целые пиксели — без щелей */
+  margin:
+    round((var(--y) + var(--scene-y)) * var(--unit), var(--dot))
+    0 0
+    round((var(--x) + var(--scene-x)) * var(--unit), var(--dot));
   image-rendering: pixelated;
 }
 
@@ -101,9 +97,16 @@
   --cell-size: 6;
 }
 
-/* Телефон — ссылка «Позвонить Облому» на точку вспышки: нажимается только он.
-   Коробка с запасом вокруг под тряску трубки; внутри стопкой статичная картинка и спрайт состояний
-   (покой / наведение / звонок) */
+.sleep__sofa {
+  --x: 462;
+  --y: 250;
+  --cols: 59;
+  --rows: 41;
+  --cell-size: 9;
+}
+
+/* ---- Телефон ---- */
+/* Вокруг аппарата — запас под тряску трубки, он не нажимается */
 .sleep__call {
   --x: 126;
   --y: 185;
@@ -114,11 +117,11 @@
   position: relative;
   display: grid;
   grid-template: 100% / 100%;
-  outline: none; /* рамка фокуса — вокруг самого аппарата, ниже */
-  pointer-events: none; /* коробка с запасом под тряску — не кнопка */
+  outline: none;
+  pointer-events: none;
 }
 
-/* Нажимается только сам аппарат: клетки 28–55 × 14–33 рисунка phone.svg */
+/* Нажимается только сам аппарат */
 .sleep__call::before {
   content: "";
   position: absolute;
@@ -126,8 +129,13 @@
   left: calc(28 * var(--cell));
   width: calc(27 * var(--cell));
   height: calc(19 * var(--cell));
-  pointer-events: auto;
   cursor: pointer;
+  pointer-events: auto;
+}
+
+.sleep__call:focus-visible::before {
+  outline: calc(6 * var(--unit)) solid var(--c-black);
+  outline-offset: calc(6 * var(--unit));
 }
 
 .sleep__phone,
@@ -138,13 +146,7 @@
   image-rendering: pixelated;
 }
 
-/* Клавиатура: фокус показываем рамкой вокруг телефона */
-.sleep__call:focus-visible::before {
-  outline: calc(6 * var(--unit)) solid var(--c-black);
-  outline-offset: calc(6 * var(--unit));
-}
-
-/* Спрайт телефона: только с движением (sleep-motion.css). Без движения — статичная картинка phone.svg */
+/* Спрайт нужен только с движением, без него — картинка */
 .sleep__phone-sprite {
   --frames: 30;
 
@@ -152,15 +154,7 @@
   visibility: hidden;
 }
 
-.sleep__sofa {
-  --x: 462;
-  --y: 250;
-  --cols: 59;
-  --rows: 41;
-  --cell-size: 9;
-}
-
-/* Облом спит */
+/* ---- Облом ---- */
 .sleep__oblom {
   --x: 522;
   --y: 204;
@@ -172,35 +166,7 @@
   background-image: url("../img/oblom-sleep.png");
 }
 
-/* Проснувшиеся (Облом и «!»): обёртка — место и тряска (sleep-motion.css), внутри — спрайт */
-.sleep__oblom-awake,
-.sleep__bang {
-  display: grid;
-}
-
-.sleep__sprite {
-  --frames: 12;
-
-  background-position: 100% 0; /* без движения — сразу последний кадр просыпания */
-}
-
-/* Облом проснулся и висит в воздухе.
-   Коробка высокая и уходит вверх за край: запас под смаз рывка, сам он стоит на месте */
-.sleep__oblom-awake {
-  --x: 510;
-  --y: -48;
-  --cols: 79;
-  --rows: 138;
-  --cell-size: 6;
-}
-
-.sleep__oblom-awake-sprite {
-  --sheet: url("../img/oblom-wake.png");
-
-  background-image: var(--sheet);
-}
-
-/* «Zz…» над спящим Обломом и «!» на том же месте над проснувшимся — одна коробка */
+/* «Zz…» над спящим и «!» над проснувшимся — на одном месте */
 .sleep__zzz,
 .sleep__bang {
   --x: 876;
@@ -216,49 +182,37 @@
   background-image: url("../img/oblom-zzz.png");
 }
 
-.sleep__bang-sprite {
-  --sheet: url("../img/oblom-zzz-bang.png");
-
-  background-image: var(--sheet);
-}
-
-/* Вспышка — начало интро: накрывает весь кадр поверх сцены.
-   Без движения — сразу последний кадр появления */
-.sleep__flash {
-  --cols: 117;
-  --rows: 85; /* 73 — в кадре, ещё 12 — низ лучей: виден, когда экран уезжает вверх */
-  --cell-size: 11;
-  --frames: 9;
-  --flash-in-image: url("../img/flash-in.png");
-  --flash-loop-image: url("../img/flash-loop.png");
-
-  /* Вспышка закрывает весь экран, а не только кадр 1280 × 800: клетку берём по большей стороне
-     (кадр «cover»), округляем вверх, лишнее обрезает экран. Иначе на широком экране по бокам видны полосы фона */
-  --cell: round(up, var(--cell-size) * var(--cover-unit), 1px);
-
-  place-self: unsafe center; /* больше кадра — центрируем всё равно, вылезает поровну во все стороны */
-  margin: 0 0 calc(-12 * var(--cell)); /* центр — по 73 строкам кадра */
-  position: relative; /* слой поверх: трясущиеся Облом и «!» и кнопка-телефон тоже «подняты» (transform, relative),
-                         обычный слой они перекрыли бы; вспышка последняя в разметке — так она над всеми */
-
-  --sheet: var(--flash-in-image);
-  background-image: var(--sheet);
-  background-position: 100% 0;
-  visibility: hidden;
-}
-
-/* Та же звезда без лучей, залита жёлтым: лежит поверх Облома и закрывает его, кадр в кадр со вспышкой */
-.sleep__flash--star {
-  --flash-in-image: url("../img/flash-star-in.png");
-  --flash-loop-image: url("../img/flash-star-loop.png");
-}
-
-/* До запуска видно спящих, после (флажок --started, см. sleep-motion.css) — проснувшихся */
+/* Проснулся и подпрыгнул: обёртка дрожит, внутри — спрайт */
 .sleep__oblom-awake,
 .sleep__bang {
+  display: grid;
   visibility: hidden;
 }
 
+.sleep__oblom-awake {
+  --x: 510;
+  --y: -48;
+  --cols: 79;
+  --rows: 138;
+  --cell-size: 6;
+}
+
+.sleep__sprite {
+  --frames: 12;
+
+  background-image: var(--sheet);
+  background-position: 100% 0; /* без движения — сразу последний кадр */
+}
+
+.sleep__oblom-awake-sprite {
+  --sheet: url("../img/oblom-wake.png");
+}
+
+.sleep__bang-sprite {
+  --sheet: url("../img/oblom-zzz-bang.png");
+}
+
+/* Зазвонил телефон: спящий меняется на проснувшегося, сны пропадают */
 @container sleep style(--started: 1) {
   .sleep__oblom,
   .sleep__zzz {
@@ -269,12 +223,15 @@
   .sleep__bang {
     visibility: visible;
   }
+
+  .sleep__dream {
+    opacity: 0;
+  }
 }
 
-/* Сон Облома: баблы с намёками на плохую новость. Слой поверх кадра, того же размера;
-   клики проходят сквозь него на сцену. Место бабла — левый верхний угол плашки, px кадра 1280 × 800 */
+/* ---- Сны: баблы с намёками на плохую новость ---- */
 .sleep__dream {
-  --bubble-zoom: 60; /* баблы сна мельче, чем в полёте: высота плашки 35 */
+  --bubble-zoom: 60;
 
   pointer-events: none;
 }
@@ -282,7 +239,7 @@
 .sleep__bubble {
   grid-area: 1 / 1;
   place-self: start;
-  margin: round(var(--y) * var(--unit), 1px) 0 0 round(var(--x) * var(--unit), 1px);
+  margin: round(var(--y) * var(--unit), var(--dot)) 0 0 round(var(--x) * var(--unit), var(--dot));
 }
 
 .sleep__bubble--sit { --x: 311; --y: 209; }
@@ -290,27 +247,41 @@
 .sleep__bubble--calm { --x: 108; --y: 494; }
 .sleep__bubble--tell { --x: 671; --y: 578; }
 
-/* Зазвонил телефон — сон кончился, сразу (и с движением, и без) */
-@container sleep style(--started: 1) {
-  .sleep__dream {
-    opacity: 0; /* не display: назад сон проявляется плавно */
-  }
+/* ---- Вспышка ---- */
+.sleep__flash {
+  --cols: 117;
+  --rows: 85; /* нижние 12 видны, когда экран уезжает вверх */
+  --frames: 9;
+  --cell: var(--flash-cell);
+  --flash-in-image: url("../img/flash-in.png");
+  --flash-loop-image: url("../img/flash-loop.png");
+  --sheet: var(--flash-in-image);
+
+  position: relative; /* поверх остальных предметов */
+  place-self: unsafe center;
+  margin: 0 0 calc(-12 * var(--cell));
+  background-image: var(--sheet);
+  background-position: 100% 0;
+  visibility: hidden;
 }
 
-/* Логотип во вспышке (Figma «A4 - 169», «Group 159»): стоит в кадре 1280 × 800 той же величины, что вспышка
-   (вспышка растягивается на весь экран — единица логотипа берётся от её клетки, иначе надпись уезжает со звезды).
-   Места — px макета от угла этого кадра, как в Figma */
-.sleep__logo {
-  --logo-unit: calc(round(up, 11 * var(--cover-unit), 1px) / 11); /* клетка вспышки — 11 px макета */
+/* Середина звезды отдельно, без лучей: закрывает собой Облома */
+.sleep__flash--star {
+  --flash-in-image: url("../img/flash-star-in.png");
+  --flash-loop-image: url("../img/flash-star-loop.png");
+}
 
-  grid-area: 1 / 1;
-  place-self: unsafe center; /* кадр больше экрана — центрируем всё равно, как вспышку (иначе прижмётся влево) */
+/* Логотип меряем пикселем вспышки, чтобы он не съезжал со звезды */
+.sleep__logo {
+  --logo-unit: calc(var(--flash-cell) / 11);
+
   display: grid;
-  width: calc(var(--scene-width) * var(--logo-unit));
-  height: calc(var(--scene-height) * var(--logo-unit));
+  grid-area: 1 / 1;
+  place-self: unsafe center;
+  width: calc(1280 * var(--logo-unit));
+  height: calc(800 * var(--logo-unit));
   color: var(--c-black);
-  pointer-events: none;
-  visibility: hidden; /* появляется со вспышкой (sleep-motion.css) */
+  visibility: hidden;
 }
 
 .sleep__logo-name,
@@ -319,23 +290,84 @@
   place-self: start;
 }
 
-/* «обломат» — OblomSans Condensed в рамку макета 583 × 199, угол (348, 267).
-   Кегль 272 даёт ширину 582; по высоте слово сжато до 76 % — как в макете (пиксель глифа ≈ 10 × 15).
-   Отступы подобраны замером: верх «б» на 267, левый край на 348 */
 .sleep__logo-name {
   margin: calc(299 * var(--logo-unit)) 0 0 calc(344 * var(--logo-unit));
   font: calc(272 * var(--logo-unit)) / 1 var(--font-logo);
-  transform: scale(100%, 76%);
+  transform: scale(100%, 76%); /* в макете слово ниже, чем в шрифте */
   transform-origin: 0 0;
 }
 
-/* «доставляем плохое» — в Figma Inter Medium Italic 47, −7 %, рамка 407 × 57, верх 476, по центру.
-   Курсив Figma — наклонённое прямое (Inter 3), а не курсив Inter 4: берём прямой Medium и наклоняем на 10°, как там */
 .sleep__logo-tagline {
-  justify-self: center; /* в макете ровно по центру кадра (436 + 407 / 2 = 640) */
+  justify-self: center;
   margin-top: calc(476 * var(--logo-unit));
   font: 500 calc(47 * var(--logo-unit)) / 1.2 var(--font-shout);
-  transform: skewX(-10deg);
   letter-spacing: -0.07em;
   white-space: pre;
+  transform: skewX(-10deg);
+}
+
+/* ---- Планшет ---- */
+@media (orientation: portrait) {
+  .sleep {
+    --scene-width: 847;
+    --scene-height: 1129;
+    --scene-x: -207;
+    --scene-y: 140;
+
+    /* Звезда вписана в ширину, лучи идут вверх и вниз */
+    --flash-cell: round(down, 100cqi / 90, var(--dot));
+  }
+
+  .sleep__zzz {
+    --x: 873;
+    --y: 213;
+    --cell-size: 5;
+  }
+
+  .sleep__dream {
+    --bubble-zoom: 68;
+  }
+
+  .sleep__bubble--talk { --x: 288; --y: 207; }
+  .sleep__bubble--sit { --x: 14; --y: 293; }
+  .sleep__bubble--tell { --x: 342; --y: 764; }
+  .sleep__bubble--calm { --x: 35; --y: 846; }
+
+  .sleep__flash {
+    --rows: 233;
+    --flash-in-image: url("../img/flash-tall-in.png");
+    --flash-loop-image: url("../img/flash-tall-loop.png");
+
+    margin: 0;
+  }
+
+  .sleep__flash--star {
+    --flash-in-image: url("../img/flash-tall-star-in.png");
+    --flash-loop-image: url("../img/flash-tall-star-loop.png");
+  }
+}
+
+/* ---- Телефон ---- */
+@media (orientation: portrait) and (width < 768px) {
+  .sleep {
+    --scene-width: 782;
+    --scene-height: 1161;
+    --scene-x: -244;
+    --scene-y: 139;
+  }
+
+  .sleep__zzz {
+    --x: 692;
+    --y: 68;
+    --cell-size: 6;
+  }
+
+  .sleep__dream {
+    --bubble-zoom: 32;
+  }
+
+  .sleep__bubble--talk { --x: 222; --y: 181; }
+  .sleep__bubble--sit { --x: 20; --y: 276; }
+  .sleep__bubble--tell { --x: 254; --y: 890; }
+  .sleep__bubble--calm { --x: 20; --y: 812; }
 }

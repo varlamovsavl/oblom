@@ -1,0 +1,200 @@
+/* Коробка, в которую превратился Облом, и последняя вспышка.
+   Сцена — 100 × 110 клеток двери, картинки Облома и коробки чуть больше неё.
+   Движение — в box-motion.css */
+
+@property --box-frame { syntax: "<integer>"; inherits: false; initial-value: 0; }
+
+.pillows {
+  position: relative;
+}
+
+/* Сюда долистывает клик по двери */
+.box__stop {
+  position: absolute;
+  bottom: 0;
+  height: 100svh;
+}
+
+.box {
+  display: grid;
+  height: 100svh;
+  overflow: clip;
+}
+
+.box__stage {
+  display: grid;
+  grid-template: 100% / 100%;
+  width: calc(100 * var(--door-cell));
+  height: calc(110 * var(--door-cell));
+  margin: calc(50svh - 78 * var(--door-cell)) 0 0 calc(50cqi - 50 * var(--door-cell));
+}
+
+.box__stage > * {
+  grid-area: 1 / 1;
+}
+
+/* Спрайт, под ним — след, если есть */
+.box__lines,
+.box__oblom,
+.box__lid {
+  --trail: none;
+  --box-position: calc(100% * var(--box-frame) / (var(--box-frames) - 1)) 0;
+  --box-sheet-size: calc(var(--box-frames) * 100%) 100%;
+
+  background:
+    var(--sheet) var(--box-position) / var(--box-sheet-size) no-repeat,
+    var(--trail) var(--box-position) / var(--box-sheet-size) no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.box__oblom,
+.box__lid {
+  width: calc(630 * var(--door-cell) / 6);
+  height: calc(700 * var(--door-cell) / 6);
+}
+
+.box__lines {
+  --sheet: url("../img/oblom-fall-lines.png");
+  --box-frames: 6;
+
+  width: calc(200 * var(--door-cell));
+  height: calc(200 * var(--door-cell));
+  margin: calc(-45 * var(--door-cell)) 0 0 calc(-50 * var(--door-cell));
+  visibility: hidden;
+}
+
+.box__oblom {
+  --sheet: url("../img/oblom-dive.png?v=8");
+  --trail: url("../img/oblom-dive-trail.png?v=13");
+  --box-frames: 12;
+
+  margin: calc(-20 * var(--door-cell) / 6) 0 0 calc(-15 * var(--door-cell) / 6);
+  visibility: hidden;
+}
+
+/* Нажимается только сама коробка */
+.box__button {
+  display: grid;
+  width: calc(60 * var(--door-cell));
+  height: calc(41 * var(--door-cell));
+  margin: calc(60 * var(--door-cell)) 0 0 calc(20 * var(--door-cell));
+  cursor: pointer;
+}
+
+.box__button:has(:focus-visible) {
+  outline: calc(6 * var(--px)) solid var(--c-black);
+}
+
+.box__lid {
+  --sheet: url("../img/box-nudge.png?v=4");
+  --box-frames: 8;
+
+  margin: calc(-380 * var(--door-cell) / 6) 0 0 calc(-135 * var(--door-cell) / 6);
+}
+
+/* Открыта */
+.box__button:has(:checked) {
+  cursor: auto;
+
+  .box__lid {
+    --sheet: url("../img/box-burst.png?v=4");
+    --box-frames: 10;
+    --box-frame: 9;
+  }
+}
+
+/* ---- Вспышка «ты уволен» ---- */
+.fired {
+  --cell: round(up, 12 * max(100cqi / 1280, 100svh / 800), 1px);
+  --fired-in: url("../img/flash-fired-in.png");
+  --fired-loop: url("../img/flash-fired-loop.png");
+
+  z-index: 1;
+  display: grid;
+  grid-template: 100% / 100%;
+  height: 100svh;
+  margin-top: -100svh; /* поверх коробки */
+  overflow: clip;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.pillows:has(#box-opened:checked) .fired {
+  visibility: visible;
+}
+
+.fired > * {
+  grid-area: 1 / 1;
+  place-self: unsafe center;
+}
+
+.fired__flash {
+  --sheet: var(--fired-in);
+
+  width: calc(108 * var(--cell));
+  height: calc(68 * var(--cell));
+  background: var(--sheet) 100% 0 / 900% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.fired__title {
+  --title-size: 255;
+
+  margin-top: calc(-60 * var(--cell) / 12);
+  color: var(--c-black);
+  font: calc(var(--title-size) * var(--cell) / 12) / 1 var(--font-logo);
+  text-align: center;
+  transform: scale(100%, 62%); /* в макете буквы ниже, чем в шрифте */
+}
+
+/* Подпись авторов у нижнего края */
+.fired__credits {
+  --credits-size: 20;
+  --credits-bottom: 20;
+
+  place-self: end center;
+  margin-bottom: calc(var(--credits-bottom) * var(--px));
+  color: var(--c-black);
+  font: 400 calc(var(--credits-size) * var(--px)) / 100% var(--font-shout);
+  letter-spacing: -0.05em;
+  text-align: center;
+}
+
+/* Планшет: звезда вписана в ширину, лучи идут вверх и вниз */
+@media (orientation: portrait) {
+  .fired {
+    --cell: round(down, 100cqi / 90, var(--dot));
+    --fired-in: url("../img/flash-fired-tablet-in.png");
+    --fired-loop: url("../img/flash-fired-tablet-loop.png");
+  }
+
+  .fired__flash {
+    height: calc(232 * var(--cell));
+  }
+
+  .fired__credits {
+    --credits-bottom: 23;
+  }
+}
+
+/* Телефон: звезда выше, надпись в две строки */
+@media (orientation: portrait) and (width < 768px) {
+  .fired {
+    --fired-in: url("../img/flash-fired-tall-in.png?v=2");
+    --fired-loop: url("../img/flash-fired-tall-loop.png?v=2");
+  }
+
+  .fired__title {
+    --title-size: 350;
+
+    width: min-content;
+    margin-top: calc(-80 * var(--cell) / 12);
+    line-height: 95%;
+  }
+
+  .fired__credits {
+    --credits-size: 13;
+    --credits-bottom: 14;
+  }
+}
