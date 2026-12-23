@@ -11,9 +11,7 @@
 @property --live-away-y { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --away-y { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* какой призыв на экране */
 @property --live-page { syntax: "<number>"; inherits: true; initial-value: 0; }
-@property --away-page { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 /* 1 — подушки на месте */
 @property --pillows-here { syntax: "<integer>"; inherits: true; initial-value: 1; }
@@ -21,25 +19,8 @@
 @supports (view-timeline: --arrive block) {
   @media (prefers-reduced-motion: no-preference) {
     /* призыв и кнопки уезжают */
-    .arrive :is(.flight__hint, .shout--3) {
-      translate: 0 calc(-100svh * var(--away-page));
-    }
-
-    .arrive :is(.shout--1, .shout--2, .shout--4) {
-      translate: 0 calc(100svh * var(--away-page));
-    }
-
-    /* на телефоне четвёртая кнопка сверху */
-    @media (orientation: portrait) and (width < 768px) {
-      .arrive .shout--4 {
-        translate: 0 calc(-100svh * var(--away-page));
-      }
-    }
-
-    .arrive__hint {
-      display: block;
-      opacity: clamp(0, (var(--away-page) - 1) * 100, 1); /* пока спрятан */
-      translate: 0 calc(-20svh * (2 - var(--away-page)));
+    .arrive :is(.flight__hint, .shout) {
+      translate: 0 calc(-100svh * var(--live-page));
     }
 
     /* отлёт */
@@ -72,7 +53,7 @@
       .arrive .pillows__pillow {
         animation: var(--pillow-fall, none) 1ms steps(2) reverse both;
         animation-timeline: --arrive;
-        animation-range: cover 700svh cover 760svh;
+        animation-range: cover 440svh cover 480svh;
       }
 
       .poster:has(.pillows__aim :checked) .arrive .pillows__pillow--1 { --pillow-fall: pillows-off-1; }
@@ -106,7 +87,7 @@
     /* пока не доехал, не нажимается */
     @container pillows style(--pillows-here: 0) {
       .pillows__view {
-        opacity: 0;
+        opacity: calc(1% / 10);
         pointer-events: none;
       }
 
@@ -115,34 +96,38 @@
       }
 
       .pillows__aim--1,
-      .pillows__aim--1::before {
+      .pillows__aim::before {
         animation: none;
       }
     }
 
     /* доехал — можно бросать */
     @container pillows style(--pillows-here: 1) {
+      .pillows .flight__hint {
+        animation: shout-appear 200ms step-end forwards;
+      }
+
       .pillows:not(:has(.pillows__aim :checked)) {
         .pillows__aim--1 {
           visibility: hidden;
           animation:
-            pillows-aim-show 1ms 300ms forwards,
-            pillows-aim-in 500ms steps(10) 300ms,
-            pillows-blink 600ms step-end 800ms infinite;
+            pillows-aim-show 1ms 400ms forwards,
+            pillows-aim-in 500ms steps(10) 400ms,
+            pillows-blink 600ms step-end 900ms infinite;
         }
 
         .pillows__aim--1::before {
           animation:
-            pillows-peek-in 600ms steps(3) 300ms backwards,
-            pillows-peek 2400ms steps(2) 900ms infinite;
+            pillows-peek-in 600ms steps(3) 400ms backwards,
+            pillows-peek 2400ms steps(2) 1000ms infinite;
         }
       }
     }
 
     /* призыв пропадает и возвращается */
-    .pillows:has(#pillow-3:checked) .flight__hint,
-    .poster:has(#pillow-3:checked) .arrive__hint {
+    .pillows:has(#pillow-3:checked) .flight__hint {
       animation:
+        shout-appear 200ms step-end forwards,
         hint-vanish 200ms step-end 4500ms forwards,
         hint-return 200ms step-end calc(4700ms + var(--repeat-pause)) forwards;
     }
@@ -152,41 +137,32 @@
 /* отлёт */
 @keyframes away-camera {
   0% { --live-away: 0; }
-  4% { --live-away: 4; }
-  8% { --live-away: 13; }
-  13% { --live-away: 25; }
-  17% { --live-away: 37; }
-  21% { --live-away: 48; }
-  25% { --live-away: 58; }
-  30% { --live-away: 72; }
-  34% { --live-away: 82; }
-  38% { --live-away: 88; }
-  42% { --live-away: 92; }
-  49% { --live-away: 89; }
-  55% { --live-away: 82; }
-  61% { --live-away: 86; }
-  65% { --live-away: 92; }
-  69%, 100% { --live-away: 100; }
+  7% { --live-away: 4; }
+  14% { --live-away: 13; }
+  22% { --live-away: 25; }
+  29% { --live-away: 37; }
+  36% { --live-away: 48; }
+  43% { --live-away: 58; }
+  51% { --live-away: 72; }
+  58% { --live-away: 82; }
+  65% { --live-away: 88; }
+  71% { --live-away: 92; }
+  85% { --live-away: 97; }
+  100% { --live-away: 100; }
 }
 
 @keyframes away-page {
   from { --live-page: 0; }
-  to { --live-page: 1; }
-}
-
-@keyframes away-page-next {
-  0% { --live-page: 1; animation-timing-function: ease-out; }
-  100% { --live-page: 2; }
+  to { --live-page: 2; }
 }
 
 @keyframes away-pose {
   0% { --live-lag: 0; --live-lag-drawn: 100; }
-  2% { --live-lag: 1; --live-lag-drawn: 94; }
-  9% { --live-lag: 2; --live-lag-drawn: 84; }
-  16% { --live-lag: 3; --live-lag-drawn: 74; }
-  25% { --live-lag: 4; --live-lag-drawn: 66; }
-  34% { --live-lag: 5; --live-lag-drawn: 61; }
-  63%, 100% { --live-lag: 6; --live-lag-drawn: 59; }
+  3% { --live-lag: 1; --live-lag-drawn: 94; }
+  15% { --live-lag: 2; --live-lag-drawn: 84; }
+  27% { --live-lag: 3; --live-lag-drawn: 74; }
+  43% { --live-lag: 4; --live-lag-drawn: 66; }
+  58%, 100% { --live-lag: 5; --live-lag-drawn: 61; }
 }
 
 /* возвращение */
@@ -218,9 +194,8 @@
 }
 
 @keyframes away-return-pose {
-  0% { --live-lag: 7; --live-lag-drawn: 58; }
-  7% { --live-lag: 8; --live-lag-drawn: 59; }
-  12% { --live-lag: 9; --live-lag-drawn: 61; }
+  0% { --live-lag: 5; --live-lag-drawn: 61; }
+  8% { --live-lag: 9; --live-lag-drawn: 61; }
   17% { --live-lag: 10; --live-lag-drawn: 64; }
   23% { --live-lag: 11; --live-lag-drawn: 68; }
   30% { --live-lag: 12; --live-lag-drawn: 74; }

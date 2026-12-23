@@ -116,6 +116,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .shout__button {
+    transition: transform 100ms steps(2, jump-start);
+  }
+
   /* крикнули */
   .shout:has(:checked) {
     .shout__button {

@@ -1,8 +1,7 @@
 /* крики */
 
 /* призыв */
-.flight__hint,
-.arrive__hint {
+.flight__hint {
   grid-area: 1 / 1;
   place-self: start center;
   isolation: isolate; /* поверх линий */
@@ -13,11 +12,6 @@
   font: 400 calc(39 * var(--px)) / calc(47 * var(--px)) var(--font-shout);
   letter-spacing: -0.07em;
   white-space: nowrap;
-}
-
-/* только для анимации */
-.arrive__hint {
-  display: none;
 }
 
 /* кнопка и бабл */
@@ -74,6 +68,12 @@
   letter-spacing: -0.07em;
 }
 
+@media (hover: hover) {
+  .shout__button:hover {
+    transform: scale(108%);
+  }
+}
+
 /* фокус с клавиатуры */
 .shout:has(:focus-visible) .shout__button {
   outline: calc(6 * var(--px)) solid var(--c-red);
@@ -127,8 +127,7 @@
 
 /* телефон */
 @media (orientation: portrait) and (width < 768px) {
-  .flight__hint,
-  .arrive__hint {
+  .flight__hint {
     width: calc(221 * var(--px));
     margin-top: 4svh;
     padding-inline: 0;

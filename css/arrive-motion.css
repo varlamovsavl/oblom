@@ -31,7 +31,7 @@
   @media (prefers-reduced-motion: no-preference) {
     /* что двигает скролл */
     .arrive {
-      height: 760svh;
+      height: 480svh;
       view-timeline: --arrive block;
       animation:
         flight-phase var(--flight-cycle) steps(var(--flight-frames), jump-end) infinite var(--clocks),
@@ -45,14 +45,13 @@
         arrive-lift 1ms linear both,
         away-camera 1ms linear both,
         away-page 1ms linear both,
-        away-page-next 1ms linear forwards,
         away-pose 1ms step-end both,
         away-return 1ms linear forwards,
         away-return-pose 1ms step-end forwards;
       animation-timeline:
         auto, auto,
         --arrive, --arrive, --arrive, --arrive, --arrive, --arrive, --arrive,
-        --arrive, --arrive, --arrive, --arrive, --arrive, --arrive;
+        --arrive, --arrive, --arrive, --arrive, --arrive;
       animation-range:
         normal,
         normal,
@@ -63,19 +62,18 @@
         cover 0svh cover 200svh,
         cover 0svh cover 200svh,
         cover 0svh cover 200svh,
-        cover 280svh cover 610svh,
-        cover 280svh cover 360svh,
-        cover 680svh cover 750svh,
-        cover 280svh cover 610svh,
-        cover 510svh cover 760svh,
-        cover 510svh cover 760svh;
+        cover 280svh cover 380svh,
+        cover 280svh cover 480svh,
+        cover 280svh cover 380svh,
+        cover 380svh cover 480svh,
+        cover 380svh cover 480svh;
     }
 
     /* обновляем 20 раз в секунду, чтобы было похоже на покадровую анимацию */
     .arrive {
       --snapshot:
         --arrive-pose, --arrive-drawn, --arrive-sway, --arrive-landed, --arrive-wind, --arrive-wind-drawn,
-        --arrive-size, --arrive-y, --away, --away-page, --away-pose, --away-drawn, --away-y;
+        --arrive-size, --arrive-y, --away, --away-pose, --away-drawn, --away-y;
     }
 
     .arrive .flight__camera {
@@ -88,7 +86,6 @@
       --arrive-size: var(--live-size);
       --arrive-y: var(--live-y);
       --away: var(--live-away);
-      --away-page: var(--live-page);
       --away-pose: var(--live-lag);
       --away-drawn: var(--live-lag-drawn);
       --away-y: var(--live-away-y);

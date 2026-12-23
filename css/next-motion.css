@@ -1,0 +1,120 @@
+@property --next-live { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --next-from { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+@property --next-go { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+@property --next-on { syntax: "<integer>"; inherits: true; initial-value: 0; }
+@property --next-done { syntax: "<integer>"; inherits: true; initial-value: 1; }
+
+.flight {
+  --next-hold: 700ms;
+
+  position: relative;
+}
+
+.flight__next,
+.flight__stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+@supports (view-timeline: --arrive block) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(:is(#shout-4, #pillow-3):checked) {
+      scroll-snap-type: y mandatory;
+    }
+
+    .arrive {
+      --next-start: 280;
+      --next-end: 490;
+      --next-wait: 2600ms;
+      --next-time: 1900ms;
+      --next-move: next-swing;
+    }
+
+    .pillows {
+      --next-start: 280;
+      --next-end: 410;
+      --next-wait: 4700ms;
+      --next-time: 1900ms;
+      --next-move: next-depart;
+    }
+
+    .flight__next {
+      --next-play: none;
+
+      height: 100%;
+      animation:
+        next-live 1ms linear both,
+        next-done 1ms step-end both,
+        var(--next-play) calc(var(--next-hold) + var(--next-time) + 100ms) calc(var(--next-wait) - var(--next-hold));
+      animation-timeline: --arrive, --arrive, auto;
+      animation-range:
+        cover 0svh cover 500svh,
+        cover calc(var(--next-end) * 1svh) cover calc(var(--next-end) * 1svh + 1svh),
+        normal;
+    }
+
+    .pillows .flight__next {
+      animation-timeline: --pillows, --pillows, auto;
+    }
+
+    .arrive:has(#shout-4:checked) .flight__next,
+    .pillows:has(#pillow-3:checked) .flight__next {
+      --next-play: next-on;
+    }
+
+    .flight__stop {
+      --next-from: var(--next-live);
+      --next-a: max(var(--next-start), var(--next-from));
+      --next-b: max(var(--next-end), var(--next-from));
+
+      top: calc((var(--next-a) + (var(--next-b) - var(--next-a)) * var(--next-go) - 100) * 1svh);
+      transition: none;
+    }
+
+    @container style(--next-on: 1) and style(--next-done: 0) and style(--live-landed: 1) and style(--pillows-here: 1) {
+      .flight__stop {
+        scroll-snap-align: start;
+        transition: --next-from 0s 1000s;
+        animation: var(--next-move) var(--next-time) linear var(--next-hold) both;
+      }
+    }
+  }
+}
+
+@keyframes next-live {
+  from { --next-live: 0; }
+  to { --next-live: 500; }
+}
+
+@keyframes next-done {
+  from { --next-done: 0; }
+  to { --next-done: 1; }
+}
+
+@keyframes next-on {
+  from, to { --next-on: 1; }
+}
+
+@keyframes next-depart {
+  0% { --next-go: 0; }
+  8% { --next-go: calc(25 / 100); }
+  15% { --next-go: calc(42 / 100); }
+  23% { --next-go: calc(54 / 100); }
+  38% { --next-go: calc(67 / 100); }
+  58% { --next-go: calc(78 / 100); }
+  100% { --next-go: 1; }
+}
+
+@keyframes next-swing {
+  0% { --next-go: 0; animation-timing-function: ease-out; }
+  44% { --next-go: calc(48 / 100); animation-timing-function: ease-in; }
+  84% { --next-go: calc(86 / 100); animation-timing-function: ease-out; }
+  100% { --next-go: 1; }
+}

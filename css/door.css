@@ -29,7 +29,7 @@
   width: calc(104 * var(--door-cell));
   height: calc(106 * var(--door-cell));
   margin: calc(50svh - 48 * var(--door-cell)) 0 0 calc(50cqi - 46 * var(--door-cell));
-  background: var(--door-sheet) calc(100% * var(--door-frame) / (var(--door-frames) - 1)) 0 / calc(var(--door-frames) * 100%) 100% no-repeat;
+  background: var(--door-sheet) calc(100% * round(var(--door-frame), 1) / (var(--door-frames) - 1)) 0 / calc(var(--door-frames) * 100%) 100% no-repeat;
   image-rendering: pixelated;
   transform-origin: calc(46 * var(--door-cell)) calc(48 * var(--door-cell));
   cursor: pointer;

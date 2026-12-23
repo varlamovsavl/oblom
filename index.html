@@ -7,27 +7,28 @@
   <meta name="description" content="Интерактивный веб-плакат «Обломат»: чертик Облом доставляет плохую новость.">
 
   <!-- меняешь стили — подними ?v, а то кэш -->
-  <link rel="stylesheet" href="css/variables.css?v=120">
-  <link rel="stylesheet" href="css/reset.css?v=120">
-  <link rel="stylesheet" href="css/base.css?v=120">
-  <link rel="stylesheet" href="css/bubble.css?v=120">
-  <link rel="stylesheet" href="css/sleep.css?v=120">
-  <link rel="stylesheet" href="css/sleep-motion.css?v=120">
-  <link rel="stylesheet" href="css/flight.css?v=120">
-  <link rel="stylesheet" href="css/flight-motion.css?v=120">
-  <link rel="stylesheet" href="css/shout.css?v=120">
-  <link rel="stylesheet" href="css/shout-motion.css?v=120">
-  <link rel="stylesheet" href="css/arrive.css?v=120">
-  <link rel="stylesheet" href="css/arrive-motion.css?v=120">
-  <link rel="stylesheet" href="css/pillows.css?v=120">
-  <link rel="stylesheet" href="css/pillows-motion.css?v=120">
-  <link rel="stylesheet" href="css/away.css?v=120">
-  <link rel="stylesheet" href="css/away-motion.css?v=120">
-  <link rel="stylesheet" href="css/door.css?v=120">
-  <link rel="stylesheet" href="css/door-motion.css?v=120">
-  <link rel="stylesheet" href="css/box.css?v=120">
-  <link rel="stylesheet" href="css/box-motion.css?v=120">
-  <link rel="stylesheet" href="css/preload.css?v=120">
+  <link rel="stylesheet" href="css/variables.css?v=137">
+  <link rel="stylesheet" href="css/reset.css?v=137">
+  <link rel="stylesheet" href="css/base.css?v=137">
+  <link rel="stylesheet" href="css/bubble.css?v=137">
+  <link rel="stylesheet" href="css/sleep.css?v=137">
+  <link rel="stylesheet" href="css/sleep-motion.css?v=137">
+  <link rel="stylesheet" href="css/flight.css?v=137">
+  <link rel="stylesheet" href="css/flight-motion.css?v=137">
+  <link rel="stylesheet" href="css/shout.css?v=137">
+  <link rel="stylesheet" href="css/shout-motion.css?v=137">
+  <link rel="stylesheet" href="css/arrive.css?v=137">
+  <link rel="stylesheet" href="css/arrive-motion.css?v=137">
+  <link rel="stylesheet" href="css/pillows.css?v=137">
+  <link rel="stylesheet" href="css/pillows-motion.css?v=137">
+  <link rel="stylesheet" href="css/away.css?v=137">
+  <link rel="stylesheet" href="css/away-motion.css?v=137">
+  <link rel="stylesheet" href="css/door.css?v=137">
+  <link rel="stylesheet" href="css/door-motion.css?v=137">
+  <link rel="stylesheet" href="css/box.css?v=137">
+  <link rel="stylesheet" href="css/box-motion.css?v=137">
+  <link rel="stylesheet" href="css/next-motion.css?v=137">
+  <link rel="stylesheet" href="css/preload.css?v=137">
 </head>
 <body>
   <main class="poster">
@@ -84,6 +85,7 @@
       <!-- вылет и полёт -->
       <section class="flight arrive" aria-labelledby="flight-title">
         <h2 class="visually-hidden" id="flight-title">Облом летит доставлять плохую новость</h2>
+        <div class="flight__next" aria-hidden="true"><span class="flight__stop"></span></div>
 
         <div class="flight__camera">
           <div class="arrive__view">
@@ -92,9 +94,6 @@
             <div class="flight__away"></div>
 
             <p class="flight__hint">Попробуйте остановить облома</p>
-
-            <!-- призыв для следующего экрана -->
-            <p class="arrive__hint" aria-hidden="true">Закидайте облома подушками</p>
 
             <!-- сам облом -->
             <div class="flight__oblom oblom" role="img" aria-label="Облом летит прямо на вас, за ним тянется красный след">
@@ -163,6 +162,7 @@
     <section class="flight pillows" aria-labelledby="pillows-title">
       <h2 class="visually-hidden" id="pillows-title">Закидать Облома подушками</h2>
       <span class="box__stop" id="box-stop"></span>
+      <div class="flight__next" aria-hidden="true"><span class="flight__stop"></span></div>
 
       <div class="flight__camera">
         <div class="pillows__view">

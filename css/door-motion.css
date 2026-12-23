@@ -6,7 +6,6 @@
 
 /* состояние двери */
 @property --door-here { syntax: "<integer>"; inherits: true; initial-value: 0; }
-@property --door-auto { syntax: "<integer>"; inherits: true; initial-value: 0; }
 @property --door-closed { syntax: "<integer>"; inherits: true; initial-value: 0; }
 
 /* время сцены. кадр отдельно, иначе chrome его не видит */
@@ -27,7 +26,7 @@
       height: 100svh;
       overflow: clip;
       background: var(--c-yellow);
-      transition: var(--door-clock, --door-auto 0s);
+      transition: var(--door-clock, --door-closed 0s);
     }
 
     .pillows__view > *,
@@ -51,7 +50,7 @@
 
     @container style(--shutter: 1) {
       .pillows .pillows__view {
-        transition: --depart 0s 60ms, var(--door-clock, --door-auto 0s);
+        transition: --depart 0s 60ms, var(--door-clock, --door-closed 0s);
       }
     }
 
@@ -115,9 +114,8 @@
     /* дверь */
     @container pillows style(--door-here: 1) {
       .pillows__view {
-        --door-auto: 1;
         --door-closed: 1;
-        --door-clock: --door-auto 1ms 200ms, --door-closed 1ms 1500ms;
+        --door-clock: --door-closed 1ms 700ms;
       }
     }
 
@@ -136,19 +134,12 @@
     .door .door__panel {
       --door-sheet: url("../img/door-close.png?v=4");
       --door-frames: 18;
-      --door-frame: 0;
+
+      --door-frame: round(clamp(0, (var(--depart) - 62) * 6 / 32, 6) + clamp(0, (var(--depart) - 94) * 7 / 6, 7), 1);
 
       cursor: auto;
       scale: var(--door-zoom);
-      transition: --door-frame 500ms steps(5);
-    }
-
-    @container style(--door-auto: 1) {
-      .door .door__panel {
-        --door-frame: 13;
-
-        transition: --door-frame 1300ms steps(13, jump-start);
-      }
+      transition: --door-frame 200ms steps(4, jump-start);
     }
 
     @container style(--door-closed: 1) {
@@ -242,7 +233,7 @@
 
 @keyframes door-here {
   0% { --door-here: 0; }
-  83%, 100% { --door-here: 1; }
+  100% { --door-here: 1; }
 }
 
 @keyframes door-scene {
